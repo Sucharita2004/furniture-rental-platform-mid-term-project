@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
-import furniture from "../../../services/json/furniture.json";
+import furniture from "../../../services/json/User/furniture.json";
 
 const FurnitureDetails = () => {
   const { id } = useParams();

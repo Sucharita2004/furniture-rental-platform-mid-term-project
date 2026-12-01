@@ -1,0 +1,55 @@
+import type { VendorBooking } from "../../../types/interface/vendor/vendor.interface";
+
+
+export const vendorBookings: VendorBooking[] = [
+  {
+    id: "VR-1001",
+    customer: "Rahul Sharma",
+    furniture: "Luxury Velvet Sofa",
+    category: "Living Room",
+    date: "18 Nov 2026",
+    period: "3 Months",
+    amount: 13500,
+    status: "Active",
+  },
+  {
+    id: "VR-1002",
+    customer: "Priya Das",
+    furniture: "Modern Queen Bed",
+    category: "Bedroom",
+    date: "17 Nov 2026",
+    period: "6 Months",
+    amount: 36000,
+    status: "Confirmed",
+  },
+  {
+    id: "VR-1003",
+    customer: "Amit Roy",
+    furniture: "Wooden Dining Table",
+    category: "Dining Room",
+    date: "16 Nov 2026",
+    period: "2 Months",
+    amount: 6400,
+    status: "Pending",
+  },
+  {
+    id: "VR-1004",
+    customer: "Sneha Paul",
+    furniture: "Minimal Study Desk",
+    category: "Workspace",
+    date: "14 Nov 2026",
+    period: "1 Month",
+    amount: 1800,
+    status: "Completed",
+  },
+  {
+    id: "VR-1005",
+    customer: "Arjun Sen",
+    furniture: "Accent Lounge Chair",
+    category: "Living Room",
+    date: "12 Nov 2026",
+    period: "2 Months",
+    amount: 5200,
+    status: "Cancelled",
+  },
+];

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 
 import RentalStep from "./RentalStep";
-import rentalWork from "../../../services/json/rentalWork.json";
+import rentalWork from "../../../services/json/User/rentalWork.json";
 
 
 const RentalWork = () => {

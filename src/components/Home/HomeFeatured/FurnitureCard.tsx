@@ -1,5 +1,5 @@
 import { FiHeart, FiStar } from "react-icons/fi";
-import type { Furniture } from "../../../types/interface/Furniture.interface";
+import type { Furniture } from "../../../types/interface/User/Furniture.interface";
 import { Link } from "react-router-dom";
 
 interface FurnitureCardProps {

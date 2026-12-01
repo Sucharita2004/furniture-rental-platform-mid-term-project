@@ -1,5 +1,5 @@
 
-import type { Furniture } from "../../../types/interface/Furniture.interface";
+import type { Furniture } from "../../../types/interface/User/Furniture.interface";
 import FurnitureCard from "../HomeFeatured/FurnitureCard";
 
 interface MostPopularFurnitureProps {

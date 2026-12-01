@@ -1,6 +1,6 @@
 import { FaStar } from "react-icons/fa";
 import { Quote } from "lucide-react";
-import type { Testimonial } from "../../../types/interface/testimonial.interface";
+import type { Testimonial } from "../../../types/interface/User/testimonial.interface";
 
 
 interface TestimonialCardProps {

@@ -1,5 +1,5 @@
 
-import benefits from "../../../services/json/benifits.json";
+import benefits from "../../../services/json/User/benifits.json";
 import BenefitCard from "./BenefitCard";
 import RentalConfidence from "./RentalConfidence";
 

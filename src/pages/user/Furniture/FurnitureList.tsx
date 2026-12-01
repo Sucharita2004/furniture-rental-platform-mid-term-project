@@ -3,7 +3,7 @@ import FurnitureCategory from "../../../components/Furniture/FurnitureCategory";
 import FurnitureListHeader from "../../../components/Furniture/FurnitureListHeader";
 import FurnitureSearch from "../../../components/Furniture/FurnitureSearch";
 import FurnitureCard from "../../../components/Home/HomeFeatured/FurnitureCard";
-import furniture from "../../../services/json/furniture.json";
+import furniture from "../../../services/json/User/furniture.json";
 
 
 

@@ -7,8 +7,8 @@ import {
   FiSend,
 } from "react-icons/fi";
 
-import reviews from "../../services/json/review.json";
-import type { Review } from "../../types/interface/Review.interface";
+import reviews from "../../services/json/User/review.json";
+import type { Review } from "../../types/interface/User/Review.interface";
 import ReviewBanner from "../../components/ReviewBanner";
 
 

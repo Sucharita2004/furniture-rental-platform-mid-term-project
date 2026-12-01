@@ -1,109 +1,191 @@
 import { createBrowserRouter } from "react-router-dom";
-
+// Layouts
 import UserWrapper from "../layouts/Userlayouts/UserWrapper";
+import AdminWrapper from "../layouts/Adminlayouts/AdminWrapper";
+import VendorWrapper from "../layouts/VendorLayouts/VendorWrapper";
 
+// User Pages
 import Home from "../pages/user/Home/Home";
 import About from "../pages/user/About/About";
 import Contact from "../pages/user/contact/Contact";
-
 import FurnitureList from "../pages/user/Furniture/FurnitureList";
 import FurnitureDetails from "../pages/user/Furniture/FurnitureDetails";
-
 import Wishlist from "../pages/user/Wishlist";
 import Cart from "../pages/user/Cart";
 import Checkout from "../pages/user/Checkout";
-
 import MyOrders from "../pages/user/MyOrders";
 import OrderDetails from "../pages/user/OrderDetails";
-
 import MyProfile from "../pages/user/MyProfile";
 import Reviews from "../pages/user/Reviews";
 import SaveAddresses from "../pages/user/SaveAddresses";
+import NotFound from "../pages/NotFound";
 
-import NotFound from "../pages/user/NotFound";
+// Admin Pages
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminFurniture from "../pages/admin/AdminFurniture";
+import AdminOrders from "../pages/admin/AdminOrders";
+import AdminUsers from "../pages/admin/AdminUsers";
+import AdminReviews from "../pages/admin/AdminReviews";
+
+// Vendor Pages
+import VendorDashboard from "../pages/vendor/VendorDashboard";
+import VendorFurniture from "../pages/vendor/VendorFurniture";
+import VendorBookings from "../pages/vendor/VendorBookings";
+import VendorEarnings from "../pages/vendor/VendorEarnings";
+import VendorProfile from "../pages/vendor/VendorProfile";
+import AuthenticationProtect from "../components/auth/AuthenticationProtect";
+import AdminProtect from "../components/auth/AdminProtect";
+import AdminCategories from "../pages/admin/AdminCategories";
+import AdminPayments from "../pages/admin/AdminPayments";
+import AdminSettings from "../pages/admin/AdminSettings";
+
+
 
 const Routes = createBrowserRouter([
+  //  User Routes
   {
     path: "/",
     element: <UserWrapper />,
-
     children: [
-      // Home
       {
-        path: "",
+        index: true,
         element: <Home />,
       },
-
-      // About
       {
         path: "about",
         element: <About />,
       },
-
-      // Contact
       {
         path: "contact",
         element: <Contact />,
       },
-
-      // Furniture
       {
         path: "furniture",
         element: <FurnitureList />,
       },
-
-      // Furniture Details
       {
         path: "furniture/:id",
         element: <FurnitureDetails />,
       },
 
-      // Wishlist
+      // Protected User Routes
       {
-        path: "wishlist",
-        element: <Wishlist />,
+        element: <AuthenticationProtect />,
+        children: [
+          {
+            path: "profile",
+            element: <MyProfile />,
+          },
+          {
+            path: "orders",
+            element: <MyOrders />,
+          },
+          {
+            path: "orders/:id",
+            element: <OrderDetails />,
+          },
+          {
+            path: "cart",
+            element: <Cart />,
+          },
+          {
+            path: "checkout",
+            element: <Checkout />,
+          },
+          {
+            path: "wishlist",
+            element: <Wishlist />,
+          },
+          {
+            path: "reviews",
+            element: <Reviews />,
+          },
+          {
+            path: "addresses",
+            element: <SaveAddresses />,
+          },
+        ],
       },
+    ],
+  },
 
-      // Cart
+  // Admin Routes
+  {
+    path: "/admin",
+    element: <AuthenticationProtect />,
+    children: [
       {
-        path: "cart",
-        element: <Cart />,
+        element: <AdminWrapper />,
+        children: [
+          {
+            element: <AdminProtect />,
+            children: [
+              {
+                index: true,
+                element: <AdminDashboard />,
+              },
+              {
+                path: "furniture",
+                element: <AdminFurniture />,
+              },
+              {
+                path: "categories",
+                element: <AdminCategories />,
+              },
+              {
+                path: "orders",
+                element: <AdminOrders />,
+              },
+              {
+                path: "users",
+                element: <AdminUsers />,
+              },
+              // {
+              //   path: "vendors",
+              //   element: <AdminVendors />,
+              // },
+              {
+                path: "payments",
+                element: <AdminPayments />,
+              },
+              {
+                path: "reviews",
+                element: <AdminReviews />,
+              },
+              {
+                path: "settings",
+                element: <AdminSettings />,
+              },
+            ],
+          },
+        ],
       },
-
-      // Checkout
+    ],
+  },
+  // Vendor Routes
+  {
+    path: "/vendor",
+    element: <VendorWrapper />,
+    children: [
       {
-        path: "checkout",
-        element: <Checkout />,
+        index: true,
+        element: <VendorDashboard />,
       },
-
-      // Orders
       {
-        path: "orders",
-        element: <MyOrders />,
+        path: "furniture",
+        element: <VendorFurniture />,
       },
-
-      // Order Details
       {
-        path: "orders/:id",
-        element: <OrderDetails />,
+        path: "bookings",
+        element: <VendorBookings />,
       },
-
-      // Profile
+      {
+        path: "earnings",
+        element: <VendorEarnings />,
+      },
       {
         path: "profile",
-        element: <MyProfile />,
-      },
-
-      // Reviews
-      {
-        path: "reviews",
-        element: <Reviews />,
-      },
-
-      // Addresses
-      {
-        path: "addresses",
-        element: <SaveAddresses />,
+        element: <VendorProfile />,
       },
     ],
   },

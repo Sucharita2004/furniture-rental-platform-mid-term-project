@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 
 import CategoryCard from "./CategoryCard";
-import categories from "../../../services/json/categories.json";
+import categories from "../../../services/json/User/categories.json";
 
 const HomeCategories = () => {
   return (

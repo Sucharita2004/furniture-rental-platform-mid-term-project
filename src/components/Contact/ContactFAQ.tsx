@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import contactFAQ from "../../services/json/ContactFAQ.json";
+import contactFAQ from "../../services/json/User/ContactFAQ.json";
 
 
 

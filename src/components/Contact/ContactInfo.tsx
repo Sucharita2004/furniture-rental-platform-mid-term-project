@@ -1,4 +1,4 @@
-import contactInfo from "../../services/json/ContactInfo.json";
+import contactInfo from "../../services/json/User/ContactInfo.json";
 
 
 const ContactInfo = () => {

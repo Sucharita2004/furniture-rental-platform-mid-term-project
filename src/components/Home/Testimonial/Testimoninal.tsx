@@ -1,6 +1,6 @@
 import { FaStar } from "react-icons/fa";
 
-import testimonials from "../../../services/json/testimonials.json";
+import testimonials from "../../../services/json/User/testimonials.json";
 import TestimonialCard from "./TestimonialCard";
 
 const Testimonials = () => {

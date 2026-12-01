@@ -10,7 +10,7 @@ import RentalBenefits from "../../../components/Home/RentalBenefits/RentalBenifi
 import RentalWork from "../../../components/Home/RentalWork/RentalWork";
 
 import Testimonials from "../../../components/Home/Testimonial/Testimoninal";
-import furnitureData from "../../../services/json/furniture.json";
+import furnitureData from "../../../services/json/User/furniture.json";
 
 const Home = () => {
   return (
