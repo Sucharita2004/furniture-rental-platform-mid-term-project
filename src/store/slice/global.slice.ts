@@ -8,9 +8,9 @@ const globalSlice = createSlice({
     name: "global",
     initialState,
     reducers: {},
-    extraReducers : (builder) => {
+    // extraReducers : (builder) => {
 
-    }
+    // }
 })
 
 export default globalSlice.reducer;
