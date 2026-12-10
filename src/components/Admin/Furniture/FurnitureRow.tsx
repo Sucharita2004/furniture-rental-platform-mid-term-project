@@ -1,234 +1,421 @@
 
 import {
+  Avatar,
   Box,
   Chip,
   IconButton,
+  MenuItem,
+  Select,
   TableCell,
   TableRow,
+  Tooltip,
   Typography,
 } from "@mui/material";
 
-import { FiEdit2, FiTrash2 } from "react-icons/fi";
+import {
+  FiEdit2,
+  FiTrash2,
+  FiInfo,
+} from "react-icons/fi";
 
-export interface FurnitureItem {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  stock: number;
-  status: "Available" | "Rented" | "Out of Stock";
-  image: string;
-}
+import { useAppSelector } from "../../../hooks/useRedux";
 
-interface FurnitureRowProps {
-  item: FurnitureItem;
-  onEdit: (item: FurnitureItem) => void;
-  onDelete: (id: number) => void;
-}
+import {
+  getFurnitureImageUrl,
+} from "../../../services/helper/api-functions/admin/adminFurniture.function";
+
+import type {
+  FurnitureRowProps,
+} from "../../../types/interface/Admin/AdminFurniture.interface";
+
+type ApprovalStatus = "pending" | "approved" | "rejected";
 
 const FurnitureRow = ({
   item,
   onEdit,
   onDelete,
+  onReview,
 }: FurnitureRowProps) => {
-  const statusStyles = {
-    Available: {
-      bgcolor: "#E8F5EC",
-      color: "#218653",
-      dot: "#218653",
-    },
-    Rented: {
-      bgcolor: "#FFF3DE",
-      color: "#B7791F",
-      dot: "#D69B35",
-    },
-    "Out of Stock": {
-      bgcolor: "#FDECEC",
-      color: "#C74646",
-      dot: "#C74646",
-    },
+  const categories = useAppSelector(
+    (state) => state.category.adminCategories,
+  );
+
+  const categoryName =
+    categories?.find(
+      (category) => category.$id === item.categoryId,
+    )?.name ?? "Unknown Category";
+
+  const approvalStatus: ApprovalStatus =
+    item.approvalStatus ?? "approved";
+
+  const isVendorFurniture = Boolean(item.vendorId);
+
+  // Approval status change without any prompt or alert
+  const handleApprovalChange = (status: ApprovalStatus) => {
+    if (!onReview || status === "pending") return;
+
+    if (status === "rejected") {
+      onReview(item, "rejected");
+      return;
+    }
+
+    onReview(item, "approved");
   };
 
-  const currentStatus = statusStyles[item.status];
+  const getApprovalColors = () => {
+    switch (approvalStatus) {
+      case "approved":
+        return {
+          background: "#E5F1E7",
+          color: "#347348",
+          border: "#CFE3D2",
+        };
+
+      case "rejected":
+        return {
+          background: "#FBECE9",
+          color: "#C45C56",
+          border: "#F2D9D4",
+        };
+
+      default:
+        return {
+          background: "#FFF3D9",
+          color: "#A87922",
+          border: "#EEDBB9",
+        };
+    }
+  };
+
+  const approvalColors = getApprovalColors();
 
   return (
     <TableRow
       hover
       sx={{
+        backgroundColor: "#FFFEFB",
+        transition: "all 0.25s ease",
+
+        "& td": {
+          borderColor: "#EEE9E0",
+          py: 1.8,
+          px: 1,
+          overflow: "hidden",
+        },
+
         "&:hover": {
-          bgcolor: "#FBFAF6",
+          backgroundColor: "#F8F4EB",
         },
-        "&:last-child td": {
-          borderBottom: 0,
+
+        "&:hover .furniture-avatar": {
+          transform: "scale(1.06)",
         },
-        transition: "background 0.2s ease",
       }}
     >
-      {/* Furniture Image and Name */}
-      <TableCell sx={{ py: 1.8, px: 2.5 }}>
+      {/* Furniture Image */}
+      <TableCell>
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1.7,
-            minWidth: 220,
+            width: 55,
+            height: 55,
+            p: 0.5,
+            borderRadius: "11px",
+            background: "#F1EBDD",
+            border: "1px solid #E9DFC9",
           }}
         >
-          <Box
-            component="img"
-            src={item.image}
+          <Avatar
+            className="furniture-avatar"
+            variant="rounded"
+            src={getFurnitureImageUrl(item.image)}
             alt={item.name}
             sx={{
-              width: 66,
-              height: 60,
-              objectFit: "cover",
-              borderRadius: "11px",
-              bgcolor: "#F0EFEA",
-              border: "1px solid #ECEAE3",
-              flexShrink: 0,
+              width: "100%",
+              height: "100%",
+              borderRadius: "9px",
+              backgroundColor: "#E8E2D6",
+              transition: "transform 0.3s ease",
             }}
           />
-
-          <Box>
-            <Typography
-              sx={{
-                color: "#17243D",
-                fontSize: 13,
-                fontWeight: 750,
-              }}
-            >
-              {item.name}
-            </Typography>
-
-            <Typography
-              sx={{
-                color: "#A0A5AF",
-                fontSize: 10,
-                mt: 0.6,
-              }}
-            >
-              ID: FR-{String(item.id).padStart(3, "0")}
-            </Typography>
-          </Box>
         </Box>
+      </TableCell>
+
+      {/* Furniture Details */}
+      <TableCell>
+        <Typography
+          sx={{
+            fontSize: 11.5,
+            fontWeight: 800,
+            color: "#17243D",
+            maxWidth: "100%",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {item.name}
+        </Typography>
+
+        <Typography
+          sx={{
+            mt: 0.6,
+            fontSize: 8,
+            color: "#A49B89",
+            letterSpacing: 0.3,
+            overflowWrap: "anywhere",
+          }}
+        >
+          REF. {item.$id}
+        </Typography>
+
+        {isVendorFurniture && (
+          <Typography
+            sx={{
+              mt: 0.5,
+              fontSize: 8,
+              fontWeight: 700,
+              color: "#8D713D",
+            }}
+          >
+            VENDOR SUBMISSION
+          </Typography>
+        )}
       </TableCell>
 
       {/* Category */}
       <TableCell>
-        <Typography
+        <Box
           sx={{
-            color: "#667085",
-            fontSize: 12,
-            fontWeight: 500,
+            display: "inline-flex",
+            alignItems: "center",
+            maxWidth: "100%",
+            px: 0.8,
+            py: 0.7,
+            borderRadius: "7px",
+            bgcolor: "#F1EBDD",
+            border: "1px solid #E9DFC9",
           }}
         >
-          {item.category}
-        </Typography>
+          <Typography
+            sx={{
+              fontSize: 9,
+              fontWeight: 700,
+              color: "#80652F",
+              whiteSpace: "normal",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {categoryName}
+          </Typography>
+        </Box>
       </TableCell>
 
       {/* Rental Price */}
       <TableCell>
         <Typography
           sx={{
-            color: "#17243D",
             fontSize: 13,
-            fontWeight: 750,
+            fontWeight: 900,
+            color: "#17243D",
             whiteSpace: "nowrap",
           }}
         >
-          ₹{item.price.toLocaleString("en-IN")}
-          <Typography
-            component="span"
-            sx={{
-              color: "#9299A6",
-              fontSize: 10,
-              fontWeight: 500,
-            }}
-          >
-            {" "}/ month
-          </Typography>
+          ₹{item.pricePerDay}
+        </Typography>
+
+        <Typography
+          sx={{
+            fontSize: 8,
+            color: "#A49B89",
+            mt: 0.3,
+          }}
+        >
+          Per day
         </Typography>
       </TableCell>
 
       {/* Stock */}
       <TableCell>
-        <Typography
+        <Box
           sx={{
-            color: "#17243D",
-            fontSize: 13,
-            fontWeight: 650,
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            minWidth: 30,
+            height: 28,
+            px: 0.5,
+            borderRadius: "8px",
+            bgcolor: "#F2F0E9",
           }}
         >
-          {item.stock}
-        </Typography>
+          <Typography
+            sx={{
+              fontSize: 11,
+              fontWeight: 800,
+              color: "#17243D",
+            }}
+          >
+            {String(item.stock).padStart(2, "0")}
+          </Typography>
+        </Box>
       </TableCell>
 
-      {/* Status */}
+      {/* Availability */}
       <TableCell>
         <Chip
-          label={item.status}
+          label={item.isAvailable ? "Available" : "Rented"}
           size="small"
           sx={{
-            bgcolor: currentStatus.bgcolor,
-            color: currentStatus.color,
-            fontSize: 10,
-            fontWeight: 700,
-            height: 26,
+            height: 25,
+            minWidth: 0,
             borderRadius: "7px",
+            fontSize: 9,
+            fontWeight: 800,
+            backgroundColor: item.isAvailable ? "#E5F1E7" : "#F8EBD7",
+            color: item.isAvailable ? "#347348" : "#A87922",
+            border: "1px solid",
+            borderColor: item.isAvailable ? "#CFE3D2" : "#EEDBB9",
             "& .MuiChip-label": {
-              px: 1.2,
+              px: 0.8,
             },
           }}
         />
       </TableCell>
 
-      {/* Actions */}
-      <TableCell align="center">
+      {/* Approval Status */}
+      <TableCell>
         <Box
-          sx={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: 0.8,
-          }}
+          display="flex"
+          alignItems="center"
+          gap={0.4}
+          flexWrap="wrap"
         >
-          <IconButton
-            aria-label="Edit furniture"
-            onClick={() => onEdit(item)}
-            sx={{
-              width: 34,
-              height: 34,
-              color: "#64748B",
-              border: "1px solid #ECEEF2",
-              borderRadius: "9px",
-              "&:hover": {
-                color: "#A17B30",
-                bgcolor: "#FFF7E5",
-                borderColor: "#E9D9B4",
-              },
-            }}
-          >
-            <FiEdit2 size={15} />
-          </IconButton>
+          {isVendorFurniture && onReview ? (
+            <Select
+              size="small"
+              value={approvalStatus}
+              onChange={(event) =>
+                handleApprovalChange(
+                  event.target.value as ApprovalStatus,
+                )
+              }
+              sx={{
+                width: "100%",
+                maxWidth: 125,
+                height: 30,
+                borderRadius: "7px",
+                fontSize: 9,
+                fontWeight: 800,
+                color: approvalColors.color,
+                backgroundColor: approvalColors.background,
 
-          <IconButton
-            aria-label="Delete furniture"
-            onClick={() => onDelete(item.id)}
-            sx={{
-              width: 34,
-              height: 34,
-              color: "#9A9FAA",
-              border: "1px solid #ECEEF2",
-              borderRadius: "9px",
-              "&:hover": {
-                color: "#D14343",
-                bgcolor: "#FDECEC",
-                borderColor: "#F3D0D0",
-              },
-            }}
-          >
-            <FiTrash2 size={15} />
-          </IconButton>
+                "& .MuiOutlinedInput-notchedOutline": {
+                  borderColor: approvalColors.border,
+                },
+
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: approvalColors.color,
+                },
+
+                "& .MuiSelect-select": {
+                  py: 0.7,
+                  px: 0.8,
+                },
+
+                "& .MuiSelect-icon": {
+                  color: approvalColors.color,
+                  fontSize: 16,
+                },
+              }}
+            >
+              <MenuItem value="pending" disabled>
+                Pending
+              </MenuItem>
+
+              <MenuItem value="approved">
+                Approved
+              </MenuItem>
+
+              <MenuItem value="rejected">
+                Rejected
+              </MenuItem>
+            </Select>
+          ) : (
+            <Chip
+              label={approvalStatus.toUpperCase()}
+              size="small"
+              sx={{
+                height: 27,
+                borderRadius: "7px",
+                fontSize: 9,
+                fontWeight: 800,
+                backgroundColor: approvalColors.background,
+                color: approvalColors.color,
+                border: "1px solid",
+                borderColor: approvalColors.border,
+              }}
+            />
+          )}
+
+          {approvalStatus === "rejected" && item.rejectionReason && (
+            <Tooltip title={item.rejectionReason} arrow>
+              <IconButton size="small">
+                <FiInfo size={14} color="#C45C56" />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+      </TableCell>
+
+      {/* Actions */}
+      <TableCell>
+        <Box
+          display="flex"
+          alignItems="center"
+          gap={0.5}
+          flexWrap="wrap"
+        >
+          <Tooltip title="Edit Furniture">
+            <IconButton
+              size="small"
+              onClick={() => onEdit(item)}
+              sx={{
+                width: 30,
+                height: 30,
+                color: "#9B7737",
+                backgroundColor: "#F4EBD8",
+                border: "1px solid #E9DAB8",
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#EAD8AE",
+                  transform: "translateY(-2px)",
+                },
+                transition: "all 0.2s ease",
+              }}
+            >
+              <FiEdit2 size={13} />
+            </IconButton>
+          </Tooltip>
+
+          <Tooltip title="Delete Furniture">
+            <IconButton
+              size="small"
+              onClick={() => onDelete(item)}
+              sx={{
+                width: 30,
+                height: 30,
+                color: "#C45C56",
+                backgroundColor: "#FBECE9",
+                border: "1px solid #F2D9D4",
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#F5D8D3",
+                  transform: "translateY(-2px)",
+                },
+                transition: "all 0.2s ease",
+              }}
+            >
+              <FiTrash2 size={13} />
+            </IconButton>
+          </Tooltip>
         </Box>
       </TableCell>
     </TableRow>

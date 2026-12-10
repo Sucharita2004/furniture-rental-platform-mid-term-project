@@ -57,6 +57,9 @@ export interface CategoryState {
   searchTerm: string;
   dialog: CategoryDialogState;
   pagination: CategoryPagination;
+  allCategories: Category[];
+allCategoriesLoading: boolean;
+allCategoriesError: string | null;
 }
 
 

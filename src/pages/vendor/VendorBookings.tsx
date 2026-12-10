@@ -1,6 +1,6 @@
 
 import { FiCalendar, FiCheckCircle, FiClock, FiXCircle } from "react-icons/fi";
-import VendorPageHeader from "../../components/vendor/VendorPageHeader";
+import VendorPageHeader from "../../components/vendor/Furniture/VendorPageHeader";
 import VendorBookingTable from "../../components/vendor/VendorBookingTable";
 import { vendorBookings } from "../../services/json/vendor/vendorBookings.json";
 

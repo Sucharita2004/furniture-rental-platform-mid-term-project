@@ -8,3 +8,5 @@ export interface Furniture {
   status: "Available" | "Rented" | "Maintenance";
   description: string;
 }
+
+

@@ -29,7 +29,6 @@ import AdminReviews from "../pages/admin/AdminReviews";
 
 // Vendor Pages
 import VendorDashboard from "../pages/vendor/VendorDashboard";
-import VendorFurniture from "../pages/vendor/VendorFurniture";
 import VendorBookings from "../pages/vendor/VendorBookings";
 import VendorEarnings from "../pages/vendor/VendorEarnings";
 import VendorProfile from "../pages/vendor/VendorProfile";
@@ -38,6 +37,8 @@ import AdminProtect from "../components/auth/AdminProtect";
 import AdminCategories from "../pages/admin/AdminCategories";
 import AdminPayments from "../pages/admin/AdminPayments";
 import AdminSettings from "../pages/admin/AdminSettings";
+import VendorProtect from "../components/auth/VendorProtect";
+import VendorFurniture from "../pages/vendor/VendorFurniture";
 
 
 
@@ -110,85 +111,93 @@ const Routes = createBrowserRouter([
   },
 
   // Admin Routes
-  {
-    path: "/admin",
-    element: <AuthenticationProtect />,
-    children: [
-      {
-        element: <AdminWrapper />,
-        children: [
-          {
-            element: <AdminProtect />,
-            children: [
-              {
-                index: true,
-                element: <AdminDashboard />,
-              },
-              {
-                path: "furniture",
-                element: <AdminFurniture />,
-              },
-              {
-                path: "categories",
-                element: <AdminCategories />,
-              },
-              {
-                path: "orders",
-                element: <AdminOrders />,
-              },
-              {
-                path: "users",
-                element: <AdminUsers />,
-              },
-              // {
-              //   path: "vendors",
-              //   element: <AdminVendors />,
-              // },
-              {
-                path: "payments",
-                element: <AdminPayments />,
-              },
-              {
-                path: "reviews",
-                element: <AdminReviews />,
-              },
-              {
-                path: "settings",
-                element: <AdminSettings />,
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
+ {
+  path: "/admin",
+  element: <AuthenticationProtect />,
+  children: [
+    {
+      element: <AdminProtect />,
+      children: [
+        {
+          element: <AdminWrapper />,
+          children: [
+            {
+              index: true,
+              element: <AdminDashboard />,
+            },
+            {
+              path: "furniture",
+              element: <AdminFurniture />,
+            },
+            {
+              path: "categories",
+              element: <AdminCategories />,
+            },
+            {
+              path: "orders",
+              element: <AdminOrders />,
+            },
+            {
+              path: "users",
+              element: <AdminUsers />,
+            },
+            {
+              path: "payments",
+              element: <AdminPayments />,
+            },
+            {
+              path: "reviews",
+              element: <AdminReviews />,
+            },
+            {
+              path: "settings",
+              element: <AdminSettings />,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+},
   // Vendor Routes
-  {
-    path: "/vendor",
-    element: <VendorWrapper />,
-    children: [
-      {
-        index: true,
-        element: <VendorDashboard />,
-      },
-      {
-        path: "furniture",
-        element: <VendorFurniture />,
-      },
-      {
-        path: "bookings",
-        element: <VendorBookings />,
-      },
-      {
-        path: "earnings",
-        element: <VendorEarnings />,
-      },
-      {
-        path: "profile",
-        element: <VendorProfile />,
-      },
-    ],
-  },
+  
+{
+  path: "/vendor",
+  element: <AuthenticationProtect />,
+  children: [
+    {
+      element: <VendorProtect />,
+      children: [
+        {
+          element: <VendorWrapper />,
+          children: [
+            {
+              index: true,
+              element: <VendorDashboard />,
+            },
+            {
+              path: "furniture",
+              element: <VendorFurniture />,
+            },
+            {
+              path: "bookings",
+              element: <VendorBookings />,
+            },
+            {
+              path: "earnings",
+              element: <VendorEarnings />,
+            },
+            {
+              path: "profile",
+              element: <VendorProfile />,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+},
+
 
   // Not Found
   {

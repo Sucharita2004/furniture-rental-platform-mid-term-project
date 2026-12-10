@@ -1,11 +1,4 @@
-
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogContent,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Dialog, DialogContent, Typography } from "@mui/material";
 
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
 
@@ -20,9 +13,7 @@ import SignUp from "./SignUp";
 const AuthDialog = () => {
   const dispatch = useAppDispatch();
 
-  const { authDialog, authMode } = useAppSelector(
-    (state) => state.auth
-  );
+  const { authDialog, authMode } = useAppSelector((state) => state.auth);
 
   return (
     <Dialog
@@ -107,19 +98,15 @@ const AuthDialog = () => {
               }}
             >
               Don't have an account?
-
               <Button
                 size="small"
-                onClick={() =>
-                  dispatch(handleAuthModeChange("SIGNUP"))
-                }
+                onClick={() => dispatch(handleAuthModeChange("REGISTER"))}
                 sx={{
                   color: "#DDBE70",
                   fontWeight: 800,
                   fontSize: 11,
                   ml: 0.5,
                   textTransform: "none",
-
                   "&:hover": {
                     bgcolor: "transparent",
                     color: "#FFFFFF",
@@ -138,12 +125,9 @@ const AuthDialog = () => {
               }}
             >
               Already have an account?
-
               <Button
                 size="small"
-                onClick={() =>
-                  dispatch(handleAuthModeChange("LOGIN"))
-                }
+                onClick={() => dispatch(handleAuthModeChange("LOGIN"))}
                 sx={{
                   color: "#DDBE70",
                   fontWeight: 800,

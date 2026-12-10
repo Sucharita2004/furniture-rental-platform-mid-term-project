@@ -11,7 +11,11 @@ import {
   Typography,
 } from "@mui/material";
 
-import { FiArrowUpRight, FiShoppingBag } from "react-icons/fi";
+import {
+  FiArrowUpRight,
+  FiShoppingBag,
+  FiArrowRight,
+} from "react-icons/fi";
 
 const orders = [
   {
@@ -46,22 +50,25 @@ const orders = [
 
 const statusColors: Record<
   string,
-  { bg: string; color: string; border: string }
+  { bg: string; color: string; border: string; dot: string }
 > = {
   Active: {
     bg: "#E8F5ED",
     color: "#28764D",
     border: "#CDE8D7",
+    dot: "#39946A",
   },
   Pending: {
     bg: "#FFF5E2",
     color: "#A66A00",
     border: "#F2E1BC",
+    dot: "#D99A42",
   },
   Completed: {
     bg: "#EAF0FA",
     color: "#365A91",
     border: "#D6E0F1",
+    dot: "#6886C5",
   },
 };
 
@@ -72,14 +79,16 @@ const RecentOrders = () => {
         width: "100%",
         minWidth: 0,
         bgcolor: "#FFFFFF",
-        borderRadius: "18px",
+        border: "1px solid #EAE7DE",
+        borderRadius: "20px",
         overflow: "hidden",
+        boxShadow: "0 8px 25px rgba(23,36,61,0.035)",
       }}
     >
       {/* Header */}
       <Box
         sx={{
-          p: { xs: 1.5, sm: 2.5 },
+          p: { xs: 2, sm: 2.5 },
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -96,26 +105,27 @@ const RecentOrders = () => {
         >
           <Box
             sx={{
-              width: 44,
-              height: 44,
+              width: 45,
+              height: 45,
               flexShrink: 0,
-              borderRadius: "13px",
-              bgcolor: "#E9EFFB",
-              color: "#3D5C88",
+              borderRadius: "14px",
+              bgcolor: "#17243D",
+              color: "#E5C46B",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              boxShadow: "0 5px 12px rgba(23,36,61,0.13)",
             }}
           >
-            <FiShoppingBag size={20} />
+            <FiShoppingBag size={19} />
           </Box>
 
           <Box>
             <Typography
               component="h2"
               sx={{
-                fontSize: 17,
-                fontWeight: 800,
+                fontSize: 16,
+                fontWeight: 850,
                 color: "#17243D",
               }}
             >
@@ -123,10 +133,9 @@ const RecentOrders = () => {
             </Typography>
 
             <Typography
-              component="p"
               sx={{
-                mt: 0.5,
-                fontSize: 12,
+                mt: 0.4,
+                fontSize: 11,
                 color: "#9299A6",
               }}
             >
@@ -137,25 +146,27 @@ const RecentOrders = () => {
 
         <Box
           sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 0.5,
-            color: "#A17B30",
-            fontSize: 12,
-            fontWeight: 700,
-            cursor: "pointer",
-            transition: "color 0.2s ease",
-            "&:hover": {
-              color: "#17243D",
-            },
+            px: 1.2,
+            py: 0.65,
+            borderRadius: "8px",
+            bgcolor: "#F8F3E8",
+            border: "1px solid #EFE3C9",
           }}
         >
-          View all
-          <FiArrowUpRight size={15} />
+          <Typography
+            sx={{
+              color: "#9A7734",
+              fontSize: 9,
+              fontWeight: 850,
+              letterSpacing: 0.8,
+            }}
+          >
+            LATEST 4 ORDERS
+          </Typography>
         </Box>
       </Box>
 
-      {/* Orders Table */}
+      {/* Table */}
       <TableContainer
         sx={{
           width: "100%",
@@ -164,17 +175,13 @@ const RecentOrders = () => {
       >
         <Table
           sx={{
-            minWidth: 600,
+            minWidth: 590,
             borderCollapse: "separate",
             borderSpacing: 0,
           }}
         >
           <TableHead>
-            <TableRow
-              sx={{
-                bgcolor: "#F8F9FC",
-              }}
-            >
+            <TableRow sx={{ bgcolor: "#F7F6F2" }}>
               {[
                 "Order ID",
                 "Customer",
@@ -185,13 +192,13 @@ const RecentOrders = () => {
                 <TableCell
                   key={heading}
                   sx={{
-                    py: 1.8,
+                    py: 1.7,
                     px: 2,
-                    borderBottom: "1px solid #ECEEF2",
-                    color: "#8B93A1",
-                    fontSize: 11,
-                    fontWeight: 800,
-                    letterSpacing: "0.5px",
+                    borderBottom: "1px solid #ECEAE3",
+                    color: "#858D9A",
+                    fontSize: 9,
+                    fontWeight: 850,
+                    letterSpacing: 0.8,
                     textTransform: "uppercase",
                     whiteSpace: "nowrap",
                   }}
@@ -203,13 +210,13 @@ const RecentOrders = () => {
           </TableHead>
 
           <TableBody>
-            {orders.map((order) => (
+            {orders.map((order, index) => (
               <TableRow
                 key={order.id}
                 sx={{
                   transition: "background-color 0.2s ease",
                   "&:hover": {
-                    bgcolor: "#FBFAF6",
+                    bgcolor: "#FBF9F3",
                   },
                   "&:last-child td": {
                     borderBottom: 0,
@@ -219,23 +226,47 @@ const RecentOrders = () => {
                 <TableCell
                   sx={{
                     px: 2,
-                    py: 2,
-                    color: "#A17B30",
-                    fontSize: 12,
-                    fontWeight: 800,
-                    whiteSpace: "nowrap",
+                    py: 2.1,
+                    borderBottom: "1px solid #F0EFEA",
                   }}
                 >
-                  {order.id}
+                  <Box display="flex" alignItems="center" gap={1}>
+                    <Box
+                      sx={{
+                        width: 25,
+                        height: 25,
+                        display: "grid",
+                        placeItems: "center",
+                        borderRadius: "7px",
+                        bgcolor: "#F5F0E5",
+                        color: "#A47B2E",
+                        fontSize: 9,
+                        fontWeight: 850,
+                      }}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </Box>
+                    <Typography
+                      sx={{
+                        color: "#A17B30",
+                        fontSize: 11,
+                        fontWeight: 850,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {order.id}
+                    </Typography>
+                  </Box>
                 </TableCell>
 
                 <TableCell
                   sx={{
                     px: 2,
-                    py: 2,
+                    py: 2.1,
+                    borderBottom: "1px solid #F0EFEA",
                     color: "#17243D",
-                    fontSize: 12,
-                    fontWeight: 700,
+                    fontSize: 11,
+                    fontWeight: 750,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -245,10 +276,11 @@ const RecentOrders = () => {
                 <TableCell
                   sx={{
                     px: 2,
-                    py: 2,
+                    py: 2.1,
+                    borderBottom: "1px solid #F0EFEA",
                     color: "#737D8D",
-                    fontSize: 12,
-                    fontWeight: 500,
+                    fontSize: 11,
+                    fontWeight: 550,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -258,10 +290,11 @@ const RecentOrders = () => {
                 <TableCell
                   sx={{
                     px: 2,
-                    py: 2,
+                    py: 2.1,
+                    borderBottom: "1px solid #F0EFEA",
                     color: "#17243D",
                     fontSize: 12,
-                    fontWeight: 800,
+                    fontWeight: 850,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -271,11 +304,24 @@ const RecentOrders = () => {
                 <TableCell
                   sx={{
                     px: 2,
-                    py: 2,
+                    py: 2.1,
+                    borderBottom: "1px solid #F0EFEA",
                     whiteSpace: "nowrap",
                   }}
                 >
                   <Chip
+                    icon={
+                      <Box
+                        component="span"
+                        sx={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: "50%",
+                          bgcolor: statusColors[order.status].dot,
+                          ml: 1,
+                        }}
+                      />
+                    }
                     label={order.status}
                     size="small"
                     sx={{
@@ -285,9 +331,12 @@ const RecentOrders = () => {
                       color: statusColors[order.status].color,
                       border: `1px solid ${statusColors[order.status].border}`,
                       "& .MuiChip-label": {
-                        px: 1.2,
-                        fontSize: 10,
-                        fontWeight: 800,
+                        px: 1,
+                        fontSize: 9,
+                        fontWeight: 850,
+                      },
+                      "& .MuiChip-icon": {
+                        mr: -0.3,
                       },
                     }}
                   />
@@ -297,6 +346,39 @@ const RecentOrders = () => {
           </TableBody>
         </Table>
       </TableContainer>
+
+      {/* Footer */}
+      <Box
+        sx={{
+          px: 2.5,
+          py: 1.6,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 1,
+          bgcolor: "#FBFAF7",
+          borderTop: "1px solid #F0EFEA",
+        }}
+      >
+        <Typography sx={{ fontSize: 10, color: "#9299A6" }}>
+          Showing latest booking records
+        </Typography>
+
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.6,
+            color: "#A47B2E",
+          }}
+        >
+          <FiArrowUpRight size={13} />
+          <Typography sx={{ fontSize: 10, fontWeight: 800 }}>
+            Recent activity
+          </Typography>
+          <FiArrowRight size={12} />
+        </Box>
+      </Box>
     </Box>
   );
 };

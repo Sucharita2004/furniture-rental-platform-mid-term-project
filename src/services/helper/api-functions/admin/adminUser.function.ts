@@ -1,5 +1,5 @@
 import { Query } from "appwrite";
-import { tabledb } from "../../../lib/AppwriteClient";
+import { tabledb } from "../../../../lib/AppwriteClient";
 
 const databaseId = import.meta.env.VITE_APPWRITE_DATABASE_ID;
 const tableId = import.meta.env.VITE_APPWRITE_USERS_TABLE_ID;

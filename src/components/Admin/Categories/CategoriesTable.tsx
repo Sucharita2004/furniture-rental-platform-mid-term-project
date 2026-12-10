@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
 import {
-  Alert,
   Box,
   Button,
   CircularProgress,
@@ -32,13 +31,13 @@ import {
   setPrev,
 } from "../../../store/slice/admin/category.slice";
 
-import CategoryCard from "./CategoryCard";
+import CategoryRow from "./CategoryRow";
 import type { Category } from "../../../types/interface/Admin/category.interface";
 
 const CategoryTable = () => {
   const dispatch = useAppDispatch();
 
-  const { isLoading, isError, adminCategories, pagination, searchTerm } =
+  const { isLoading, adminCategories, pagination, searchTerm } =
     useAppSelector((state) => state.category);
 
   useEffect(() => {
@@ -103,14 +102,14 @@ const CategoryTable = () => {
       await dispatch(
         statusChangeCategoryThunk({
           id: item.$id,
-          isPublished: item.isPublished,
+          isPublished: !item.isPublished,
         }),
       ).unwrap();
 
       toast.success(
-        item.isPublished
-          ? "Category unpublished successfully."
-          : "Category published successfully.",
+        !item.isPublished
+          ? "Category published successfully."
+          : "Category unpublished successfully.",
       );
     } catch (error) {
       toast.error(
@@ -172,6 +171,7 @@ const CategoryTable = () => {
               <TableRow>
                 <TableCell colSpan={5} align="center" sx={{ py: 7 }}>
                   <CircularProgress size={29} sx={{ color: "#B18C43" }} />
+
                   <Typography
                     fontSize={12}
                     color="#8993A5"
@@ -180,12 +180,6 @@ const CategoryTable = () => {
                   >
                     Loading categories...
                   </Typography>
-                </TableCell>
-              </TableRow>
-            ) : isError ? (
-              <TableRow>
-                <TableCell colSpan={5} sx={{ p: 2.5 }}>
-                  <Alert severity="error">{isError}</Alert>
                 </TableCell>
               </TableRow>
             ) : filteredCategories.length === 0 ? (
@@ -220,7 +214,7 @@ const CategoryTable = () => {
               </TableRow>
             ) : (
               filteredCategories.map((item) => (
-                <CategoryCard
+                <CategoryRow
                   key={item.$id}
                   item={item}
                   handleEditMode={handleEditMode}

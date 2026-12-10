@@ -1,114 +1,269 @@
-import { FiHeart, FiStar } from "react-icons/fi";
-import type { Furniture } from "../../../types/interface/User/Furniture.interface";
+
 import { Link } from "react-router-dom";
+import {
+  FiArrowUpRight,
+  FiPackage,
+  FiShoppingCart,
+  FiHeart,
+} from "react-icons/fi";
+import { toast } from "sonner";
+
+import type { UserProduct } from "../../../types/interface/User/Furniture.interface";
+import type { CartItem } from "../../../types/interface/User/Cart.interface";
+import type { WishlistItem } from "../../../types/interface/User/Wishlist.interface";
+
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
+
+import { addToCart } from "../../../store/slice/cart.slice";
+import {
+  addToWishlist,
+  removeFromWishlist,
+} from "../../../store/slice/wishlist.slice";
+
+import { getProductImageUrl } from "../../../services/helper/api-functions/user/product.function";
 
 interface FurnitureCardProps {
-  item: Furniture;
+  item: UserProduct & {
+    category?: string;
+  };
 }
 
+const EMPTY_CART: CartItem[] = [];
+const EMPTY_WISHLIST: WishlistItem[] = [];
+
 const FurnitureCard = ({ item }: FurnitureCardProps) => {
+  const dispatch = useAppDispatch();
+
+  const user = useAppSelector((state) => state.auth.user);
+  const isAuthenticate = useAppSelector(
+    (state) => state.auth.isAuthenticate,
+  );
+
+  const userId = user?.$id;
+
+  const cartItems = useAppSelector(
+    (state) => state.cart.cartByUser[userId ?? ""] ?? EMPTY_CART,
+  );
+
+  const wishlistItems = useAppSelector(
+    (state) => state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST,
+  );
+
+  const isInCart = cartItems.some(
+    (cartItem) => cartItem.furnitureId === item.$id,
+  );
+
+  const isInWishlist = wishlistItems.some(
+    (wishlistItem) => wishlistItem.furnitureId === item.$id,
+  );
+
+  // Add to Cart
+  const handleAddToCart = (
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!isAuthenticate || !userId) {
+      toast.error("Please login to add furniture to your cart.");
+      return;
+    }
+
+    if (!item.isAvailable || item.stock <= 0) {
+      toast.error("This furniture is currently unavailable.");
+      return;
+    }
+
+    const existingItem = cartItems.find(
+      (cartItem) => cartItem.furnitureId === item.$id,
+    );
+
+    if (existingItem && existingItem.quantity >= item.stock) {
+      toast.error("Maximum available stock already added to cart.");
+      return;
+    }
+
+    dispatch(
+      addToCart({
+        userId,
+        furniture: item,
+      }),
+    );
+
+    toast.success(
+      isInCart
+        ? "Cart quantity updated successfully!"
+        : "Furniture added to cart successfully!",
+    );
+  };
+
+  // Add or Remove from Wishlist
+  const handleWishlist = (
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!isAuthenticate || !userId) {
+      toast.error("Please login to add furniture to wishlist.");
+      return;
+    }
+
+    if (isInWishlist) {
+      dispatch(
+        removeFromWishlist({
+          userId,
+          furnitureId: item.$id,
+        }),
+      );
+
+      toast.success("Removed from wishlist successfully!");
+      return;
+    }
+
+    dispatch(
+      addToWishlist({
+        userId,
+        furniture: item,
+      }),
+    );
+
+    toast.success("Added to wishlist successfully!");
+  };
+
   return (
-    <div className="group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white border border-gray-200 shadow-md hover:shadow-2xl transition-all duration-500 hover:-translate-y-1 sm:hover:-translate-y-2">
-      {/* Image Section */}
-      <div className="relative h-52 sm:h-56 md:h-60 lg:h-64 overflow-hidden">
-        <img
-          src={item.image}
-          alt={item.name}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-        />
+    <div className="group bg-white rounded-2xl overflow-hidden border border-[#EEE8DC] hover:border-[#DDBE70] hover:shadow-xl transition-all duration-300">
 
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-
-        {/* Category Badge */}
-        <div className="absolute top-3 left-3 sm:top-4 sm:left-4">
-          <span className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#DDBE70] text-[#17243D] text-[10px] sm:text-xs font-bold shadow-md">
-            {item.category}
-          </span>
-        </div>
-
-        {/* Wishlist */}
-        <button
-          type="button"
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 flex items-center justify-center text-[#17243D] shadow-md hover:bg-[#DDBE70] transition-all duration-300"
-        >
-          <FiHeart size={17} className="sm:w-[19px] sm:h-[19px]" />
-        </button>
-
-        {/* Availability */}
-        <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4">
-          {item.availability ? (
-            <span className="px-2.5 sm:px-3 py-1 rounded-full bg-green-500 text-white text-[10px] sm:text-xs font-semibold">
-              Available
-            </span>
-          ) : (
-            <span className="px-2.5 sm:px-3 py-1 rounded-full bg-red-500 text-white text-[10px] sm:text-xs font-semibold">
-              Not Available
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-4 sm:p-5">
-        {/* Brand */}
-        <p className="text-[10px] sm:text-xs uppercase tracking-widest text-gray-400 font-semibold">
-          {item.brand}
-        </p>
-
-        {/* Name */}
-        <h2 className="text-lg sm:text-xl font-bold text-[#17243D] mt-1 line-clamp-1 group-hover:text-[#B08D3B] transition">
-          {item.name}
-        </h2>
-
-        {/* Details */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2 sm:mt-3 text-xs sm:text-sm text-gray-500">
-          <span>{item.material}</span>
-
-          <span className="w-1 h-1 rounded-full bg-gray-400 shrink-0" />
-
-          <span>{item.color}</span>
-        </div>
-
-        {/* Rating */}
-        <div className="flex flex-wrap items-center gap-2 mt-3 sm:mt-4">
-          <div className="flex items-center gap-1 bg-[#FFF7DF] px-2 sm:px-2.5 py-1 rounded-lg">
-            <FiStar
-              size={14}
-              className="text-[#DDBE70] sm:w-[15px] sm:h-[15px]"
-              fill="currentColor"
-            />
-
-            <span className="text-xs sm:text-sm font-semibold text-[#17243D]">
-              {item.rating}
+      {/* Furniture Image */}
+      <div className="relative h-64 overflow-hidden bg-[#F2EEE5]">
+        {item.image ? (
+          <img
+            src={getProductImageUrl(item.image)}
+            alt={item.name}
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src =
+                "/images/furniture-placeholder.png";
+            }}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-[#B08D3B]">
+            <FiPackage size={42} />
+            <span className="text-xs text-gray-500">
+              Image not available
             </span>
           </div>
+        )}
 
-          <span className="text-xs sm:text-sm text-gray-500">
-            {item.reviews} reviews
-          </span>
-        </div>
+        {/* Category */}
+        <span className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-white/95 text-[#17243D] text-xs font-semibold">
+          {item.category ?? "Furniture"}
+        </span>
 
-        {/* Price & Rent */}
-        <div className="flex items-center justify-between gap-3 mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-gray-100">
-          <div className="min-w-0">
-            <p className="text-[10px] sm:text-xs text-gray-500">Rental Price</p>
+        {/* Availability */}
+        <span className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#17243D] text-[#DDBE70] text-xs font-semibold">
+          {item.isAvailable && item.stock > 0
+            ? "Available"
+            : "Unavailable"}
+        </span>
 
-            <p className="text-xl sm:text-2xl font-bold text-[#17243D] whitespace-nowrap">
-              ₹{item.price}
-              <span className="text-xs sm:text-sm font-normal text-gray-500">
-                /{item.priceUnit}
+        {/* Wishlist Button */}
+        <button
+          type="button"
+          onClick={handleWishlist}
+          className={`absolute bottom-4 right-4 w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 ${
+            isInWishlist
+              ? "bg-[#A47B2E] text-white"
+              : "bg-white text-[#17243D] hover:bg-[#DDBE70]"
+          }`}
+          title={
+            isInWishlist
+              ? "Remove from wishlist"
+              : "Add to wishlist"
+          }
+          aria-label={
+            isInWishlist
+              ? "Remove from wishlist"
+              : "Add to wishlist"
+          }
+        >
+          <FiHeart
+            size={19}
+            className={isInWishlist ? "fill-current" : ""}
+          />
+        </button>
+      </div>
+
+      {/* Furniture Details */}
+      <div className="p-5">
+        <Link to={`/furniture/${item.$id}`} className="block">
+          <h3 className="text-lg font-bold text-[#17243D] truncate group-hover:text-[#A47B2E] transition">
+            {item.name}
+          </h3>
+
+          <p className="text-sm text-gray-500 mt-2 leading-relaxed line-clamp-2 min-h-10">
+            {item.description}
+          </p>
+        </Link>
+
+        {/* Price */}
+        <div className="flex items-end justify-between mt-5 pt-4 border-t border-[#F0ECE3]">
+          <div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-xl font-bold text-[#17243D]">
+                ₹{item.pricePerDay}
               </span>
-            </p>
+
+              <span className="text-xs text-gray-500">
+                / day
+              </span>
+            </div>
+
+            {item.originalPrice > item.pricePerDay && (
+              <span className="text-xs text-gray-400 line-through">
+                ₹{item.originalPrice}
+              </span>
+            )}
           </div>
 
           <Link
-            to={`/furniture/${item.id}`}
-            className="shrink-0 flex items-center justify-center px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#17243D] text-white text-xs sm:text-sm font-semibold hover:bg-[#DDBE70] hover:text-[#17243D] transition-all duration-300"
+            to={`/furniture/${item.$id}`}
+            className="flex items-center gap-1 text-sm font-semibold text-[#A47B2E] hover:text-[#17243D] transition"
           >
-            Rent Now
+            View Details
+            <FiArrowUpRight size={17} />
           </Link>
         </div>
+
+        {/* Stock */}
+        <div className="mt-3 text-xs text-gray-500">
+          Stock: {item.stock}
+        </div>
+
+        {/* Cart Button */}
+        {isInCart ? (
+          <Link
+            to="/cart"
+            className="mt-4 w-full flex items-center justify-center gap-2 bg-[#DDBE70] text-[#17243D] py-3 rounded-xl font-semibold text-sm hover:bg-[#C9A94F] transition-all duration-200"
+          >
+            <FiShoppingCart size={17} />
+            Go to Cart
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={!item.isAvailable || item.stock <= 0}
+            className="mt-4 w-full flex items-center justify-center gap-2 bg-[#17243D] text-[#DDBE70] py-3 rounded-xl font-semibold text-sm hover:bg-[#263957] transition-all duration-200 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+          >
+            <FiShoppingCart size={17} />
+
+            {!item.isAvailable || item.stock <= 0
+              ? "Unavailable"
+              : "Add to Cart"}
+          </button>
+        )}
       </div>
     </div>
   );

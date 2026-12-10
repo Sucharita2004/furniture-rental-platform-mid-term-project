@@ -1,5 +1,5 @@
 import { FiArrowUpRight, FiPackage, FiCalendar, FiStar } from "react-icons/fi";
-import VendorPageHeader from "../../components/vendor/VendorPageHeader";
+import VendorPageHeader from "../../components/vendor/Furniture/VendorPageHeader";
 import { vendorStats } from "../../services/json/vendor/vendorStats.json";
 import VendorStatCard from "../../components/vendor/VendorStatCard";
 import VendorEarningChart from "../../components/vendor/VendorEarningChart";
@@ -16,7 +16,7 @@ const VendorDashboard = () => {
         description="A little overview of how your furniture rental business is performing."
       />
 
-      <div className="relative mb-8 overflow-hidden rounded-[26px] bg-[#17243D] p-6 text-white shadow-xl shadow-[#17243D]/10 sm:p-8">
+     <div className="relative mt-6 mb-8 overflow-hidden rounded-[26px] bg-[#17243D] p-6 text-white shadow-xl shadow-[#17243D]/10 sm:p-8">
         <div className="absolute -right-12 -top-24 h-72 w-72 rounded-full border-[35px] border-white/[0.04]" />
         <div className="absolute -bottom-28 right-40 h-60 w-60 rounded-full bg-[#DDBE70]/10 blur-3xl" />
 

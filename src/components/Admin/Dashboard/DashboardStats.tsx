@@ -24,9 +24,10 @@ const stats = [
     description: "from last month",
     icon: <FiDollarSign />,
     iconBg: "#FFF3D9",
-    iconColor: "#B58B39",
+    iconColor: "#A47B2E",
     accent: "#DDBE70",
     number: "01",
+    label: "REVENUE",
   },
   {
     title: "Total Orders",
@@ -38,6 +39,7 @@ const stats = [
     iconColor: "#5576B5",
     accent: "#6886C5",
     number: "02",
+    label: "ORDERS",
   },
   {
     title: "Total Users",
@@ -49,6 +51,7 @@ const stats = [
     iconColor: "#39946A",
     accent: "#53A77D",
     number: "03",
+    label: "CUSTOMERS",
   },
   {
     title: "Furniture Items",
@@ -60,6 +63,7 @@ const stats = [
     iconColor: "#A36A98",
     accent: "#B77BAA",
     number: "04",
+    label: "COLLECTION",
   },
 ];
 
@@ -73,7 +77,7 @@ const DashboardStats = () => {
           sm: "repeat(2, minmax(0, 1fr))",
           lg: "repeat(4, minmax(0, 1fr))",
         },
-        gap: { xs: 2, md: 2.5 },
+        gap: { xs: 1.8, md: 2.2 },
         width: "100%",
       }}
     >
@@ -84,78 +88,97 @@ const DashboardStats = () => {
           sx={{
             position: "relative",
             overflow: "hidden",
-            borderRadius: "18px",
-            border: "1px solid #ECEEF2",
+            borderRadius: "19px",
+            border: "1px solid #EAE7DE",
             bgcolor: "#FFFFFF",
-            transition: "all 0.3s ease",
-
+            transition: "transform 0.25s ease, box-shadow 0.25s ease",
             "&:hover": {
               transform: "translateY(-5px)",
-              boxShadow: "0 12px 30px rgba(23,36,61,0.09)",
+              boxShadow: "0 16px 32px rgba(23,36,61,0.09)",
               borderColor: stat.accent,
             },
-
             "&::before": {
               content: '""',
               position: "absolute",
               top: 0,
               left: 0,
               width: "100%",
-              height: "4px",
+              height: 4,
               bgcolor: stat.accent,
+            },
+            "&::after": {
+              content: '""',
+              position: "absolute",
+              width: 115,
+              height: 115,
+              borderRadius: "50%",
+              border: `1px solid ${stat.accent}30`,
+              right: -55,
+              bottom: -65,
+              pointerEvents: "none",
             },
           }}
         >
           <CardContent
             sx={{
-              p: 2.5,
-              "&:last-child": {
-                pb: 2.5,
-              },
+              position: "relative",
+              zIndex: 1,
+              p: { xs: 2.2, md: 2.5 },
+              "&:last-child": { pb: { xs: 2.2, md: 2.5 } },
             }}
           >
-            {/* Card Top */}
             <Box
               sx={{
                 display: "flex",
-                flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "center",
-                mb: 3,
+                mb: 2.8,
               }}
             >
               <Avatar
                 sx={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: "14px",
+                  width: 47,
+                  height: 47,
+                  borderRadius: "15px",
                   bgcolor: stat.iconBg,
                   color: stat.iconColor,
-                  fontSize: "21px",
+                  fontSize: 21,
+                  border: `1px solid ${stat.accent}35`,
                 }}
               >
                 {stat.icon}
               </Avatar>
 
-              <Typography
-                sx={{
-                  fontSize: "12px",
-                  fontWeight: 800,
-                  color: "#D9DCE3",
-                  letterSpacing: "1px",
-                }}
-              >
-                {stat.number}
-              </Typography>
+              <Box sx={{ textAlign: "right" }}>
+                <Typography
+                  sx={{
+                    fontSize: 9,
+                    fontWeight: 850,
+                    letterSpacing: 1.2,
+                    color: "#A3A8B1",
+                  }}
+                >
+                  {stat.label}
+                </Typography>
+                <Typography
+                  sx={{
+                    mt: 0.2,
+                    fontSize: 12,
+                    fontWeight: 850,
+                    color: "#D7D9DE",
+                    letterSpacing: 1,
+                  }}
+                >
+                  {stat.number}
+                </Typography>
+              </Box>
             </Box>
 
-            {/* Card Content */}
             <Typography
               sx={{
-                color: "#818A9A",
-                fontSize: "13px",
-                fontWeight: 600,
-                mb: 1,
+                color: "#858D9A",
+                fontSize: 12,
+                fontWeight: 700,
               }}
             >
               {stat.title}
@@ -163,27 +186,24 @@ const DashboardStats = () => {
 
             <Typography
               sx={{
+                mt: 0.7,
                 color: "#17243D",
-                fontSize: {
-                  xs: "25px",
-                  md: "27px",
-                },
-                fontWeight: 800,
-                letterSpacing: "-0.7px",
-                lineHeight: 1.3,
+                fontSize: { xs: 25, md: 27 },
+                fontWeight: 900,
+                letterSpacing: "-0.8px",
+                lineHeight: 1.25,
+                overflowWrap: "anywhere",
               }}
             >
               {stat.value}
             </Typography>
 
-            {/* Card Footer */}
             <Box
               sx={{
                 display: "flex",
-                flexDirection: "row",
                 alignItems: "center",
                 gap: 0.7,
-                mt: 2,
+                mt: 2.1,
                 flexWrap: "wrap",
               }}
             >
@@ -194,21 +214,15 @@ const DashboardStats = () => {
                       display: "flex",
                       alignItems: "center",
                       gap: 0.4,
-                      bgcolor: "#E9F6EF",
-                      color: "#319568",
-                      borderRadius: "6px",
                       px: 0.8,
-                      py: 0.4,
+                      py: 0.45,
+                      borderRadius: "7px",
+                      bgcolor: "#EAF6EF",
+                      color: "#319568",
                     }}
                   >
-                    <FiTrendingUp size={12} />
-
-                    <Typography
-                      sx={{
-                        fontSize: "11px",
-                        fontWeight: 700,
-                      }}
-                    >
+                    <FiTrendingUp size={11} />
+                    <Typography sx={{ fontSize: 10, fontWeight: 850 }}>
                       {stat.change}
                     </Typography>
                   </Box>
@@ -216,8 +230,7 @@ const DashboardStats = () => {
                   <Typography
                     sx={{
                       color: "#A0A6B2",
-                      fontSize: "10px",
-                      fontWeight: 400,
+                      fontSize: 10,
                     }}
                   >
                     {stat.description}
@@ -226,12 +239,11 @@ const DashboardStats = () => {
               ) : (
                 <>
                   <FiArrowUpRight color="#A36A98" size={14} />
-
                   <Typography
                     sx={{
                       color: "#8B6A85",
-                      fontSize: "11px",
-                      fontWeight: 600,
+                      fontSize: 10,
+                      fontWeight: 750,
                     }}
                   >
                     {stat.change}

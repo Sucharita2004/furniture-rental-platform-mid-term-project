@@ -1,13 +1,28 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+
 import type { AuthState } from "../../types/interface/auth/auth.interface";
 import type { SignupPayload } from "../../types/interface/auth/signup.interface";
-import type { LoginPayload } from "../../types/interface/auth/login.interface";
+
+import type {
+  LoginPayload,
+  LoginResponse,
+} from "../../types/interface/auth/login.interface";
 
 import {
   loginfns,
   logoutfns,
   registerfns,
 } from "../../services/helper/api-functions/auth.function";
+
+import type {
+  ApiErrorResponse,
+  ApiResponse,
+} from "../../types/interface/global.interface";
+
 import Cookie from "js-cookie";
 
 const initialState: AuthState = {
@@ -23,46 +38,61 @@ const initialState: AuthState = {
 };
 
 // Register
-export const registerUserThunk = createAsyncThunk(
-  "auth/register",
-  async (payload: SignupPayload, { rejectWithValue }) => {
-    const response = await registerfns(payload);
+export const registerUserThunk = createAsyncThunk<
+  ApiResponse,
+  SignupPayload,
+  { rejectValue: ApiErrorResponse }
+>("auth/register", async (payload, { rejectWithValue }) => {
+  const response = await registerfns(payload);
 
-    if (response.success) {
-      return response;
-    }
+  if (response.success) {
+    return response;
+  }
 
-    return rejectWithValue(response.message);
-  },
-);
+  return rejectWithValue(response as ApiErrorResponse);
+});
 
 // Login
-export const loginUserThunk = createAsyncThunk(
-  "auth/login",
-  async (payload: LoginPayload, { rejectWithValue }) => {
-    const response = await loginfns(payload);
+export const loginUserThunk = createAsyncThunk<
+  LoginResponse,
+  LoginPayload,
+  { rejectValue: ApiErrorResponse }
+>("auth/login", async (payload, { rejectWithValue }) => {
+  const response = await loginfns(payload);
 
-    if (!response.success) {
-      return rejectWithValue(response.message);
-    }
+  if (!response.success || !response.data) {
+    return rejectWithValue({
+      success: false,
+      message: response.message,
+    });
+  }
 
-    return response;
-  },
-);
+  return {
+    success: true,
+    message: response.message,
+    data: {
+      $id: response.data.$id,
+      name: response.data.name,
+      email: response.data.email,
+      role: response.data.role,
+    },
+  };
+});
 
 // Logout
-export const logoutUserThunk = createAsyncThunk(
-  "auth/logout",
-  async (_, { rejectWithValue }) => {
-    const response = await logoutfns();
+export const logoutUserThunk = createAsyncThunk<
+  ApiResponse,
+  void,
+  { rejectValue: ApiErrorResponse }
+>("auth/logout", async (_, { rejectWithValue }) => {
+  const response = await logoutfns();
 
-    if (response.success) {
-      return response;
-    }
+  if (response.success) {
+    return response;
+  }
 
-    return rejectWithValue(response.message);
-  },
-);
+  return rejectWithValue(response as ApiErrorResponse);
+});
 
 const authSlice = createSlice({
   name: "auth",
@@ -76,6 +106,7 @@ const authSlice = createSlice({
     handleCloseAuthDialog: (state) => {
       state.authDialog = false;
     },
+
     handleOpenLogoutDialog: (state) => {
       state.logoutDialog = true;
     },
@@ -84,13 +115,16 @@ const authSlice = createSlice({
       state.logoutDialog = false;
     },
 
-    handleAuthModeChange: (state, action) => {
+    handleAuthModeChange: (
+      state,
+      action: PayloadAction<AuthState["authMode"]>,
+    ) => {
       state.authMode = action.payload;
     },
+
     togglePasswordVisibility: (state) => {
       state.passwordVisibility = !state.passwordVisibility;
     },
-    
   },
 
   extraReducers: (builder) => {
@@ -111,7 +145,10 @@ const authSlice = createSlice({
 
       .addCase(registerUserThunk.rejected, (state, action) => {
         state.isLoading = false;
-        state.isError = action.payload as string;
+        state.isError =
+          action.payload?.message ??
+          action.error.message ??
+          "Registration failed";
       })
 
       // Login
@@ -126,15 +163,18 @@ const authSlice = createSlice({
         state.authMode = "LOGIN";
         state.authDialog = false;
         state.isAuthenticate = true;
+
         state.user = action.payload.data;
-        state.role = action.payload.data?.role ?? null;
+        state.role = action.payload.data.role;
+
         Cookie.set("user", JSON.stringify(action.payload.data));
-        Cookie.set("role", action.payload.data?.role ?? "user");
+        Cookie.set("role", action.payload.data.role);
       })
 
       .addCase(loginUserThunk.rejected, (state, action) => {
         state.isLoading = false;
-        state.isError = action.payload as string;
+        state.isError =
+          action.payload?.message ?? action.error.message ?? "Login failed";
       })
 
       // Logout
@@ -149,6 +189,7 @@ const authSlice = createSlice({
         state.isAuthenticate = false;
         state.user = null;
         state.role = null;
+        state.logoutDialog = false;
 
         Cookie.remove("user");
         Cookie.remove("role");
@@ -156,7 +197,8 @@ const authSlice = createSlice({
 
       .addCase(logoutUserThunk.rejected, (state, action) => {
         state.isLoading = false;
-        state.isError = action.payload as string;
+        state.isError =
+          action.payload?.message ?? action.error.message ?? "Logout failed";
       });
   },
 });

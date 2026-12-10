@@ -1,40 +1,89 @@
-import {
-  ArrowLeft,
-  Heart,
-  Minus,
-  Plus,
-  ShieldCheck,
-  Star,
-  Truck,
-} from "lucide-react";
-import { Link, useParams } from "react-router-dom";
 
-import furniture from "../../../services/json/User/furniture.json";
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { FiArrowLeft, FiPackage, FiShoppingBag } from "react-icons/fi";
+
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
+
+import { getProductThunk } from "../../../store/slice/user/product.slice";
+import { getAllAdminCategoriesThunk } from "../../../store/slice/admin/category.slice";
+
+import { getProductImageUrl } from "../../../services/helper/api-functions/user/product.function";
 
 const FurnitureDetails = () => {
   const { id } = useParams();
+  const dispatch = useAppDispatch();
 
-  const item = furniture.find(
-    (furnitureItem) => furnitureItem.id === Number(id)
+  const { products, isLoading, isError } = useAppSelector(
+    (state) => state.product,
   );
 
-  if (!item) {
-    return (
-      <div className="min-h-screen bg-[#FFF9FA] flex items-center justify-center px-5">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-[#17243D]">
-            Furniture Not Found
-          </h1>
+  const categories = useAppSelector(
+    (state) => state.category.allCategories,
+  );
 
-          <p className="text-gray-500 mt-3">
-            The furniture item you are looking for does not exist.
+  useEffect(() => {
+    if (products.length === 0) {
+      dispatch(getProductThunk());
+    }
+
+    if (categories.length === 0) {
+      dispatch(getAllAdminCategoriesThunk());
+    }
+  }, [dispatch, products.length, categories.length]);
+
+  const furniture = products.find((item) => item.$id === id);
+
+  const categoryName =
+    categories.find(
+      (category) => category.$id === furniture?.categoryId,
+    )?.name ?? "Uncategorized";
+
+  if (isLoading && !furniture) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#FFF9FA]">
+        <p className="text-[#17243D] font-semibold">
+          Loading furniture details...
+        </p>
+      </div>
+    );
+  }
+
+  if (isError && !furniture) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#FFF9FA] p-6">
+        <div className="text-center">
+          <p className="text-red-500 mb-4">{isError}</p>
+
+          <button
+            onClick={() => dispatch(getProductThunk())}
+            className="px-5 py-2.5 bg-[#17243D] text-white rounded-lg"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!furniture) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#FFF9FA] p-6">
+        <div className="text-center">
+          <FiPackage size={42} className="mx-auto text-[#B08D3B]" />
+
+          <h2 className="text-2xl font-bold text-[#17243D] mt-4">
+            Furniture Not Found
+          </h2>
+
+          <p className="text-gray-500 mt-2">
+            This furniture may no longer be available.
           </p>
 
           <Link
             to="/furniture"
-            className="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-xl bg-[#17243D] text-white font-semibold hover:bg-[#DDBE70] hover:text-[#17243D] transition"
+            className="inline-flex mt-6 px-5 py-3 bg-[#17243D] text-white rounded-xl"
           >
-            <ArrowLeft size={18} />
             Back to Furniture
           </Link>
         </div>
@@ -44,295 +93,87 @@ const FurnitureDetails = () => {
 
   return (
     <div className="min-h-screen bg-[#FFF9FA]">
+      <section className="max-w-7xl mx-auto px-6 py-10">
+        <Link
+          to="/furniture"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#17243D] hover:text-[#A47B2E] mb-8"
+        >
+          <FiArrowLeft />
+          Back to Furniture
+        </Link>
 
-      {/* ================= TOP ================= */}
-      <section className="bg-[#17243D] text-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-5">
-
-          <Link
-            to="/furniture"
-            className="inline-flex items-center gap-2 text-sm text-gray-300 hover:text-[#DDBE70] transition"
-          >
-            <ArrowLeft size={17} />
-            Back to Furniture
-          </Link>
-
-        </div>
-      </section>
-
-      {/* ================= DETAILS ================= */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-14 lg:py-20">
-
-        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-
-          {/* ================= IMAGE ================= */}
-          <div className="relative">
-
-            <div className="relative overflow-hidden rounded-[2rem] bg-white shadow-xl">
-
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 bg-white rounded-3xl border border-[#EEE8DC] p-5 md:p-8">
+          <div className="rounded-2xl overflow-hidden bg-[#F2EEE5] min-h-[320px]">
+            {furniture.image ? (
               <img
-                src={item.image}
-                alt={item.name}
-                className="w-full h-[400px] sm:h-[500px] lg:h-[600px] object-cover"
+                src={getProductImageUrl(furniture.image)}
+                alt={furniture.name}
+                className="w-full h-full min-h-[320px] max-h-[550px] object-cover"
               />
-
-              {/* Image Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#17243D]/30 to-transparent pointer-events-none" />
-
-              {/* Category */}
-              <div className="absolute top-5 left-5">
-                <span className="px-4 py-2 rounded-full bg-[#DDBE70] text-[#17243D] text-xs sm:text-sm font-bold shadow-lg">
-                  {item.category}
-                </span>
+            ) : (
+              <div className="min-h-[320px] grid place-items-center text-[#B08D3B]">
+                <FiPackage size={55} />
               </div>
-
-              {/* Wishlist */}
-              <button
-                type="button"
-                className="absolute top-5 right-5 w-12 h-12 rounded-full bg-white/95 flex items-center justify-center text-[#17243D] shadow-lg hover:bg-[#DDBE70] transition"
-              >
-                <Heart size={21} />
-              </button>
-
-              {/* Availability */}
-              <div className="absolute bottom-5 left-5">
-                {item.availability ? (
-                  <span className="px-4 py-2 rounded-full bg-green-500 text-white text-xs sm:text-sm font-semibold shadow-lg">
-                    Available Now
-                  </span>
-                ) : (
-                  <span className="px-4 py-2 rounded-full bg-red-500 text-white text-xs sm:text-sm font-semibold shadow-lg">
-                    Not Available
-                  </span>
-                )}
-              </div>
-
-            </div>
-
+            )}
           </div>
 
-          {/* ================= CONTENT ================= */}
-          <div>
+          <div className="flex flex-col justify-center py-3">
+            <span className="text-sm font-bold uppercase tracking-wider text-[#A47B2E]">
+              {categoryName}
+            </span>
 
-            {/* Brand */}
-            <p className="text-xs sm:text-sm uppercase tracking-[0.2em] font-bold text-[#B08D3B]">
-              {item.brand}
-            </p>
-
-            {/* Name */}
-            <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-bold text-[#17243D] leading-tight">
-              {item.name}
+            <h1 className="text-3xl md:text-4xl font-bold text-[#17243D] mt-3">
+              {furniture.name}
             </h1>
 
-            {/* Rating */}
-            <div className="flex flex-wrap items-center gap-3 mt-5">
-
-              <div className="flex items-center gap-1.5 bg-[#FFF7DF] px-3 py-2 rounded-xl">
-                <Star
-                  size={17}
-                  className="text-[#DDBE70]"
-                  fill="currentColor"
-                />
-
-                <span className="font-bold text-[#17243D]">
-                  {item.rating}
-                </span>
-              </div>
-
-              <span className="text-sm text-gray-500">
-                {item.reviews} reviews
-              </span>
-
-            </div>
-
-            {/* Description */}
-            <p className="mt-7 text-gray-600 leading-7 text-sm sm:text-base">
-              Bring comfort and style into your space with this beautiful{" "}
-              {item.name.toLowerCase()}. Designed for modern living, this
-              furniture piece combines practical design with a clean and
-              elegant look.
+            <p className="text-gray-500 leading-7 mt-5">
+              {furniture.description}
             </p>
 
-            {/* Price */}
-            <div className="mt-8 p-5 sm:p-6 rounded-2xl bg-white border border-gray-200 shadow-sm">
+            <div className="flex items-baseline gap-3 mt-7">
+              <span className="text-3xl font-bold text-[#17243D]">
+                ₹{furniture.pricePerDay}
+              </span>
 
-              <p className="text-sm text-gray-500">
-                Rental Price
-              </p>
+              <span className="text-gray-500">/ day</span>
 
-              <div className="flex items-end gap-2 mt-1">
-
-                <span className="text-4xl font-bold text-[#17243D]">
-                  ₹{item.price}
+              {furniture.originalPrice > furniture.pricePerDay && (
+                <span className="text-gray-400 line-through">
+                  ₹{furniture.originalPrice}
                 </span>
-
-                <span className="text-gray-500 mb-1">
-                  /{item.priceUnit}
-                </span>
-
-              </div>
-
-              <div className="flex items-center gap-2 mt-3 text-sm text-gray-500">
-                <ShieldCheck
-                  size={17}
-                  className="text-[#B08D3B]"
-                />
-
-                Security Deposit: ₹{item.securityDeposit}
-              </div>
-
+              )}
             </div>
 
-            {/* ================= SPECS ================= */}
-            <div className="mt-8">
+            <div className="mt-7 p-4 rounded-xl bg-[#F7F4EE] flex justify-between items-center">
+              <span className="text-sm text-gray-600">
+                Availability
+              </span>
 
-              <h2 className="text-xl font-bold text-[#17243D]">
-                Furniture Details
-              </h2>
-
-              <div className="grid grid-cols-2 gap-3 mt-4">
-
-                <div className="p-4 rounded-xl bg-white border border-gray-200">
-                  <p className="text-xs text-gray-400">
-                    Type
-                  </p>
-
-                  <p className="mt-1 font-semibold text-[#17243D]">
-                    {item.type}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-white border border-gray-200">
-                  <p className="text-xs text-gray-400">
-                    Room
-                  </p>
-
-                  <p className="mt-1 font-semibold text-[#17243D]">
-                    {item.room}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-white border border-gray-200">
-                  <p className="text-xs text-gray-400">
-                    Material
-                  </p>
-
-                  <p className="mt-1 font-semibold text-[#17243D]">
-                    {item.material}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-white border border-gray-200">
-                  <p className="text-xs text-gray-400">
-                    Color
-                  </p>
-
-                  <p className="mt-1 font-semibold text-[#17243D]">
-                    {item.color}
-                  </p>
-                </div>
-
-              </div>
-
+              <span className="text-sm font-bold text-green-700">
+                {furniture.isAvailable ? "Available" : "Unavailable"}
+              </span>
             </div>
 
-            {/* ================= QUANTITY ================= */}
-            <div className="mt-8">
+            <div className="mt-3 p-4 rounded-xl bg-[#F7F4EE] flex justify-between items-center">
+              <span className="text-sm text-gray-600">
+                Available Stock
+              </span>
 
-              <p className="text-sm font-semibold text-[#17243D] mb-3">
-                Quantity
-              </p>
-
-              <div className="inline-flex items-center border border-gray-200 bg-white rounded-xl overflow-hidden">
-
-                <button
-                  type="button"
-                  className="w-11 h-11 flex items-center justify-center hover:bg-[#F7F4EE]"
-                >
-                  <Minus size={16} />
-                </button>
-
-                <span className="w-12 text-center font-semibold text-[#17243D]">
-                  1
-                </span>
-
-                <button
-                  type="button"
-                  className="w-11 h-11 flex items-center justify-center hover:bg-[#F7F4EE]"
-                >
-                  <Plus size={16} />
-                </button>
-
-              </div>
-
+              <span className="text-sm font-bold text-[#17243D]">
+                {furniture.stock}
+              </span>
             </div>
 
-            {/* ================= BUTTONS ================= */}
-            <div className="flex flex-col sm:flex-row gap-3 mt-8">
-
-              <button
-                type="button"
-                className="flex-1 py-4 rounded-xl border-2 border-[#17243D] text-[#17243D] font-bold hover:bg-[#17243D] hover:text-white transition"
-              >
-                Add to Cart
-              </button>
-
-              <button
-                type="button"
-                className="flex-1 py-4 rounded-xl bg-[#17243D] text-white font-bold hover:bg-[#DDBE70] hover:text-[#17243D] transition"
-              >
-                Rent Now
-              </button>
-
-            </div>
-
-            {/* ================= BENEFITS ================= */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
-
-              <div className="flex items-center gap-3 p-4 rounded-xl bg-[#F7F4EE]">
-                <div className="w-10 h-10 rounded-full bg-[#DDBE70]/20 flex items-center justify-center">
-                  <Truck
-                    size={19}
-                    className="text-[#B08D3B]"
-                  />
-                </div>
-
-                <div>
-                  <p className="font-semibold text-[#17243D] text-sm">
-                    Easy Delivery
-                  </p>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Delivered to your door
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 p-4 rounded-xl bg-[#F7F4EE]">
-                <div className="w-10 h-10 rounded-full bg-[#DDBE70]/20 flex items-center justify-center">
-                  <ShieldCheck
-                    size={19}
-                    className="text-[#B08D3B]"
-                  />
-                </div>
-
-                <div>
-                  <p className="font-semibold text-[#17243D] text-sm">
-                    Secure Rental
-                  </p>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Simple rental experience
-                  </p>
-                </div>
-              </div>
-
-            </div>
-
+            <button
+              type="button"
+              disabled={!furniture.isAvailable || furniture.stock <= 0}
+              className="mt-7 w-full flex items-center justify-center gap-2 py-4 rounded-xl bg-[#17243D] text-white font-semibold hover:bg-[#B08D3B] transition disabled:bg-gray-300 disabled:cursor-not-allowed"
+            >
+              <FiShoppingBag size={19} />
+              Rent Now
+            </button>
           </div>
-
         </div>
-
       </section>
     </div>
   );

@@ -1,17 +1,36 @@
 export interface Furniture {
-  id: number;
+  id: string;
   name: string;
   category: string;
-  type: string;
-  brand: string;
+  categoryId: string;
+  description: string;
   price: number;
+  originalPrice: number;
   priceUnit: string;
-  securityDeposit: number;
-  material: string;
-  color: string;
-  room: string;
+  stock: number;
   availability: boolean;
-  rating: number;
-  reviews: number;
   image: string;
+}
+
+export interface UserProduct {
+  $id: string;
+  name: string;
+  description: string;
+  categoryId: string;
+  pricePerDay: number;
+  originalPrice: number;
+  stock: number;
+  image: string;
+  isAvailable: boolean;
+  isPublished: boolean;
+  $createdAt?: string;
+}
+
+export interface ProductState {
+  products: UserProduct[];
+  isLoading: boolean;
+  isError: string | null;
+  selectedCategory: string;
+  searchTerm: string;
+  sortBy: string;
 }

@@ -1,6 +1,6 @@
 
 import { Box, Typography } from "@mui/material";
-import { FiGrid } from "react-icons/fi";
+import { FiActivity } from "react-icons/fi";
 
 import DashboardHeader from "../../components/Admin/Dashboard/DashboardHeader";
 import DashboardStats from "../../components/Admin/Dashboard/DashboardStats";
@@ -14,112 +14,119 @@ const AdminDashboard = () => {
         width: "100%",
         minWidth: 0,
         minHeight: "100%",
-        m: 0,
-        p: { xs: 2, sm: 3, md: 3.5 },
-        bgcolor: "#F5F6F9",
+        p: { xs: 2, sm: 2.5, md: 3 },
+        bgcolor: "#F3F4F6",
       }}
     >
-      {/* Dashboard Header */}
-      <Box
-        sx={{
-          mb: 3.5,
-          p: { xs: 2, sm: 2.5 },
-          bgcolor: "#FFFFFF",
-          border: "1px solid #ECEEF2",
-          borderRadius: "18px",
-          boxShadow: "0 4px 20px rgba(23,36,61,0.035)",
-        }}
-      >
-        <DashboardHeader />
+      <DashboardHeader />
+
+      {/* Business Overview */}
+      <Box sx={{ mt: 3.5, mb: 2.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 1.5,
+          }}
+        >
+          <Box>
+            <Typography
+              sx={{
+                color: "#17243D",
+                fontSize: 19,
+                fontWeight: 850,
+              }}
+            >
+              Business Overview
+            </Typography>
+
+            <Typography
+              sx={{
+                mt: 0.5,
+                color: "#8992A0",
+                fontSize: 12,
+              }}
+            >
+              Your store performance at a glance
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.8,
+              px: 1.5,
+              py: 0.9,
+              bgcolor: "#FFFFFF",
+              border: "1px solid #E8E5DD",
+              borderRadius: "9px",
+            }}
+          >
+            <FiActivity size={14} color="#B18C43" />
+            <Typography
+              sx={{
+                color: "#8C6A25",
+                fontSize: 10,
+                fontWeight: 800,
+              }}
+            >
+              STORE ANALYTICS
+            </Typography>
+          </Box>
+        </Box>
       </Box>
 
-      {/* Dashboard Section Heading */}
+      {/* Statistics */}
+      <DashboardStats />
+
+      {/* Insights heading */}
       <Box
         sx={{
+          mt: 4,
+          mb: 2,
           display: "flex",
-          justifyContent: "space-between",
           alignItems: "center",
-          flexWrap: "wrap",
-          gap: 1.5,
-          mb: 2.5,
+          justifyContent: "space-between",
         }}
       >
         <Box>
           <Typography
-            component="h2"
             sx={{
               color: "#17243D",
-              fontSize: { xs: 17, sm: 19 },
-              fontWeight: 800,
+              fontSize: 18,
+              fontWeight: 850,
             }}
           >
-            Business Overview
+            Store Activity
           </Typography>
-
           <Typography
-            component="p"
             sx={{
               mt: 0.5,
-              color: "#9299A6",
-              fontSize: 13,
-              fontWeight: 400,
-            }}
-          >
-            Monitor your furniture rental business
-          </Typography>
-        </Box>
-
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            px: 1.7,
-            py: 1,
-            bgcolor: "#FFF8E8",
-            border: "1px solid #F2E5C5",
-            borderRadius: "10px",
-          }}
-        >
-          <FiGrid size={15} color="#B58B39" />
-
-          <Typography
-            sx={{
-              color: "#8C6A25",
+              color: "#8992A0",
               fontSize: 12,
-              fontWeight: 700,
             }}
           >
-            Store Statistics
+            Orders and category performance
           </Typography>
         </Box>
       </Box>
 
-      {/* Statistics Cards */}
-      <Box
-        sx={{
-          width: "100%",
-          mb: 4,
-        }}
-      >
-        <DashboardStats />
-      </Box>
-
-      {/* Recent Orders and Rental Summary */}
+      {/* Main Dashboard Content */}
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
             xs: "minmax(0, 1fr)",
-            xl: "minmax(0, 1.7fr) minmax(280px, 1fr)",
+            xl: "minmax(0, 1.65fr) minmax(280px, 1fr)",
           },
-          gap: { xs: 2, md: 3 },
-          width: "100%",
+          gap: 2.5,
           alignItems: "stretch",
         }}
       >
         <RecentOrders />
-
         <RentalSummary />
       </Box>
     </Box>

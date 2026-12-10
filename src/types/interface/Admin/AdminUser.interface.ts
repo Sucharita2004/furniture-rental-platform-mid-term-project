@@ -14,6 +14,7 @@ export interface AdminUsersState {
   isError: string | null;
   adminUsers: AdminUser[];
   searchTerm: string;
+  roleFilter: "all" | "user" | "vendor";
   pagination: {
     totalItems: number;
     totalPages: number;

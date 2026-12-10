@@ -1,3 +1,4 @@
+
 import {
   Avatar,
   Box,
@@ -12,11 +13,11 @@ import {
 
 import { FiEdit2, FiTrash2, FiEye } from "react-icons/fi";
 
-import { getCategoryImageUrl } from "../../../services/helper/api-functions/category.function";
+import { getCategoryImageUrl } from "../../../services/helper/api-functions/admin/category.function";
 
 import type { CategoryCardProps } from "../../../types/interface/Admin/category.interface";
 
-const CategoryCard = ({
+const CategoryRow = ({
   item,
   handleEditMode,
   handleDelete,
@@ -27,12 +28,10 @@ const CategoryCard = ({
       hover
       sx={{
         transition: "all 0.2s ease",
-
         "& td": {
           borderColor: "#EEF0F4",
           py: 1.8,
         },
-
         "&:hover": {
           backgroundColor: "#FAFBFD",
         },
@@ -162,7 +161,6 @@ const CategoryCard = ({
       {/* Actions */}
       <TableCell>
         <Box display="flex" alignItems="center" gap={0.7}>
-          {/* View - UI Only */}
           <Tooltip title="View">
             <IconButton
               size="small"
@@ -173,7 +171,6 @@ const CategoryCard = ({
                 color: "#52647F",
                 borderRadius: "8px",
                 cursor: "default",
-
                 "&:hover": {
                   backgroundColor: "transparent",
                 },
@@ -183,7 +180,6 @@ const CategoryCard = ({
             </IconButton>
           </Tooltip>
 
-          {/* Edit */}
           <Tooltip title="Edit Category">
             <IconButton
               size="small"
@@ -194,7 +190,6 @@ const CategoryCard = ({
                 color: "#B18C43",
                 backgroundColor: "#FBF7EC",
                 borderRadius: "8px",
-
                 "&:hover": {
                   backgroundColor: "#F4EBD3",
                 },
@@ -204,7 +199,6 @@ const CategoryCard = ({
             </IconButton>
           </Tooltip>
 
-          {/* Delete */}
           <Tooltip title="Delete Category">
             <IconButton
               size="small"
@@ -215,7 +209,6 @@ const CategoryCard = ({
                 color: "#D65B5B",
                 backgroundColor: "#FFF1F1",
                 borderRadius: "8px",
-
                 "&:hover": {
                   backgroundColor: "#FFE1E1",
                 },
@@ -230,4 +223,4 @@ const CategoryCard = ({
   );
 };
 
-export default CategoryCard;
+export default CategoryRow;

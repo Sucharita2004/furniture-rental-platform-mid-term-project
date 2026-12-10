@@ -12,14 +12,18 @@ import {
   createCategoryfns,
   deleteCategoryfns,
   getadminCategoryListfns,
+  getAllAdminCategoriesfns,
   statusUpdateCategoryfns,
   updateCategoryfns,
-} from "../../../services/helper/api-functions/category.function";
+} from "../../../services/helper/api-functions/admin/category.function";
 
 const initialState: CategoryState = {
   isLoading: false,
   isError: null,
   adminCategories: [],
+  allCategories: [],
+  allCategoriesLoading: false,
+  allCategoriesError: null,
   searchTerm: "",
   dialog: {
     categoryDialog: false,
@@ -37,6 +41,21 @@ const initialState: CategoryState = {
     limit: 5,
   },
 };
+
+export const getAllAdminCategoriesThunk = createAsyncThunk(
+  "category/get-all",
+  async (_, { rejectWithValue }) => {
+    try {
+      return await getAllAdminCategoriesfns();
+    } catch (error) {
+      return rejectWithValue(
+        error instanceof Error
+          ? error.message
+          : "Unable to load all categories",
+      );
+    }
+  },
+);
 
 export const getAdminCategoriesThunk = createAsyncThunk(
   "category/admin-list",
@@ -167,6 +186,22 @@ const categorySlice = createSlice({
 
   extraReducers: (builder) => {
     builder
+
+      .addCase(getAllAdminCategoriesThunk.pending, (state) => {
+        state.allCategoriesLoading = true;
+        state.allCategoriesError = null;
+      })
+
+      .addCase(getAllAdminCategoriesThunk.fulfilled, (state, action) => {
+        state.allCategoriesLoading = false;
+        state.allCategories = action.payload.rows as unknown as Category[];
+      })
+
+      .addCase(getAllAdminCategoriesThunk.rejected, (state, action) => {
+        state.allCategoriesLoading = false;
+        state.allCategoriesError = action.payload as string;
+      })
+
       .addCase(getAdminCategoriesThunk.pending, (state) => {
         state.isLoading = true;
         state.isError = null;
@@ -231,15 +266,17 @@ const categorySlice = createSlice({
         state.dialog.isLoading = false;
         state.dialog.isError = action.payload as string;
       })
-
       .addCase(statusChangeCategoryThunk.fulfilled, (state, action) => {
-        const updatedCategory = action.payload as unknown as Category;
+        const { id, isPublished } = action.meta.arg;
 
         state.adminCategories = state.adminCategories.map((item) =>
-          item.$id === updatedCategory.$id ? updatedCategory : item,
+          item.$id === id ? { ...item, isPublished } : item,
+        );
+
+        state.allCategories = state.allCategories.map((item) =>
+          item.$id === id ? { ...item, isPublished } : item,
         );
       })
-
       .addCase(deleteCategoryThunk.fulfilled, (state, action) => {
         state.adminCategories = state.adminCategories.filter(
           (item) => item.$id !== action.payload,
@@ -260,6 +297,13 @@ const categorySlice = createSlice({
         ) {
           state.pagination.page -= 1;
         }
+      })
+
+      .addCase(deleteCategoryThunk.rejected, (_, action) => {
+        console.error(
+          "Category delete failed:",
+          action.payload || action.error.message,
+        );
       });
   },
 });

@@ -5,26 +5,29 @@ import adminTheme from "./theme/adminTheme";
 import { CssBaseline } from "@mui/material";
 import { Toaster } from "sonner";
 import { Provider } from "react-redux";
-import store from "./store/store";
+import store, { persistor } from "./store/store";
+import { PersistGate } from "redux-persist/integration/react";
 
 function App() {
   return (
-    <>
-      <div className="w-full">
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
         <ThemeProvider theme={adminTheme}>
           <CssBaseline />
+
           <Toaster
             position="top-right"
             richColors
             closeButton
             duration={3000}
           />
-          <Provider store={store}>
+
+          <div className="w-full">
             <RouterProvider router={Routes} />
-          </Provider>
+          </div>
         </ThemeProvider>
-      </div>
-    </>
+      </PersistGate>
+    </Provider>
   );
 }
 

@@ -34,7 +34,7 @@ import {
   UpdateCategoryThunk,
 } from "../../../store/slice/admin/category.slice";
 
-import { getCategoryImageUrl } from "../../../services/helper/api-functions/category.function";
+import { getCategoryImageUrl } from "../../../services/helper/api-functions/admin/category.function";
 
 import DynamicInput from "../../auth/common/DynamicInput";
 

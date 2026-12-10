@@ -1,3 +1,4 @@
+
 import {
   Box,
   Paper,
@@ -14,13 +15,20 @@ import {
   Button,
 } from "@mui/material";
 
-import { FiUsers, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import {
+  FiUsers,
+  FiChevronLeft,
+  FiChevronRight,
+} from "react-icons/fi";
 
 import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
 
 import UsersTableRow from "./UsersTableRow";
 
-import { setLimit, setPage } from "../../../store/slice/admin/adminUser.slice";
+import {
+  setLimit,
+  setPage,
+} from "../../../store/slice/admin/adminUser.slice";
 
 const headings = [
   "User",
@@ -34,11 +42,30 @@ const headings = [
 const UsersTable = () => {
   const dispatch = useAppDispatch();
 
-  const { adminUsers, isLoading, pagination } = useAppSelector(
-    (state) => state.adminUsers,
-  );
+  const {
+    adminUsers,
+    isLoading,
+    pagination,
+    searchTerm,
+    roleFilter,
+  } = useAppSelector((state) => state.adminUsers);
 
   const { page, limit, totalItems, totalPages } = pagination;
+
+  // Search and Role Filtering
+  const filteredUsers = (adminUsers ?? []).filter((user) => {
+    const search = searchTerm.toLowerCase().trim();
+
+    const matchesSearch =
+      user.name?.toLowerCase().includes(search) ||
+      user.email?.toLowerCase().includes(search) ||
+      String(user.phone ?? "").toLowerCase().includes(search);
+
+    const matchesRole =
+      roleFilter === "all" || user.role === roleFilter;
+
+    return matchesSearch && matchesRole;
+  });
 
   const startIndex = totalItems === 0 ? 0 : (page - 1) * limit + 1;
 
@@ -178,17 +205,14 @@ const UsersTable = () => {
                   sx={{
                     py: 2.5,
                     px: 2,
-
                     fontFamily: "'Manrope', sans-serif",
                     fontSize: "11px",
                     fontWeight: 800,
                     letterSpacing: "1.5px",
                     textTransform: "uppercase",
-
                     color: index === 1 ? "#A47B28" : "#17243D",
-
-                    backgroundColor: index === 1 ? "#FFF7E5" : "#F1F5F9",
-
+                    backgroundColor:
+                      index === 1 ? "#FFF7E5" : "#F1F5F9",
                     borderBottom: "2px solid #DDBE70",
                     whiteSpace: "nowrap",
                   }}
@@ -212,15 +236,19 @@ const UsersTable = () => {
                   </Box>
                 </TableCell>
               </TableRow>
-            ) : adminUsers.length > 0 ? (
-              adminUsers.map((user) => (
-                <UsersTableRow key={user.$id} user={user} />
+            ) : filteredUsers.length > 0 ? (
+              filteredUsers.map((user) => (
+                <UsersTableRow
+                  key={user.$id}
+                  user={user}
+                />
               ))
             ) : (
               <TableRow>
                 <TableCell colSpan={6} align="center">
                   <Box sx={{ py: 6 }}>
                     <FiUsers size={28} color="#94A3B8" />
+
                     <Typography
                       sx={{
                         mt: 1,
@@ -276,7 +304,9 @@ const UsersTable = () => {
           <Select
             size="small"
             value={limit}
-            onChange={(event) => dispatch(setLimit(Number(event.target.value)))}
+            onChange={(event) =>
+              dispatch(setLimit(Number(event.target.value)))
+            }
             sx={{
               minWidth: 72,
               height: 35,

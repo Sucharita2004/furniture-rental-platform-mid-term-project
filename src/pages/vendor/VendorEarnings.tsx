@@ -8,7 +8,7 @@ import {
   FiArrowUpRight,
 } from "react-icons/fi";
 
-import VendorPageHeader from "../../components/vendor/VendorPageHeader";
+import VendorPageHeader from "../../components/vendor/Furniture/VendorPageHeader";
 import VendorEarningChart from "../../components/vendor/VendorEarningChart";
 import VendorStatusBadge from "../../components/vendor/VendorStatusBadge";
 

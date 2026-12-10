@@ -1,44 +1,88 @@
-import type { Furniture } from "../../../types/interface/User/Furniture.interface";
+
+import { useMemo } from "react";
+
+import { useAppSelector } from "../../../hooks/useRedux";
 import FurnitureCard from "./FurnitureCard";
 
-interface HomeFeaturedProps {
-  furnitureData: Furniture[];
-}
+const HomeFeatured = () => {
+  const { products, isLoading, isError } = useAppSelector(
+    (state) => state.product,
+  );
 
-const HomeFeatured = ({ furnitureData }: HomeFeaturedProps) => {
+  const categories = useAppSelector(
+    (state) => state.category.allCategories,
+  );
+
+  const featuredFurniture = useMemo(() => {
+    const availableFurniture = products
+      .filter(
+        (item) =>
+          item.isPublished === true &&
+          item.isAvailable === true,
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.$createdAt ?? 0).getTime() -
+          new Date(a.$createdAt ?? 0).getTime(),
+      );
+
+    // Exclude the latest 4 products
+    return availableFurniture.slice(4, 8);
+  }, [products]);
+
+  if (isLoading && products.length === 0) {
+    return (
+      <p className="text-center py-10">
+        Loading furniture...
+      </p>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p className="text-center py-10 text-red-500">
+        {isError}
+      </p>
+    );
+  }
+
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 md:py-14 lg:py-16">
+    <section className="py-16 px-4 sm:px-6 lg:px-12 bg-white">
+      <div className="text-center mb-10">
+        <p className="text-[#B08D3B] font-semibold tracking-widest uppercase text-sm">
+          Our Collection
+        </p>
 
-      {/* Heading */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+        <h2 className="text-3xl sm:text-4xl font-bold text-[#17243D] mt-2">
+          Featured Furniture
+        </h2>
+      </div>
 
-        <div>
-          <p className="text-[#B08D3B] text-xs sm:text-sm font-semibold uppercase tracking-wider">
-            Our Collection
-          </p>
+      {featuredFurniture.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {featuredFurniture.map((item) => {
+            const category = categories.find(
+              (category) => category.$id === item.categoryId,
+            );
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#17243D] mt-1">
-            Featured Furniture
-          </h2>
+            return (
+              <FurnitureCard
+                key={item.$id}
+                item={{
+                  ...item,
+                  category: category?.name ?? "Furniture",
+                }}
+              />
+            );
+          })}
         </div>
-
-      </div>
-
-      {/* Furniture Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mt-6 sm:mt-8">
-
-        {furnitureData.slice(0, 4).map((item) => (
-          <FurnitureCard
-            key={item.id}
-            item={item}
-          />
-        ))}
-
-      </div>
-
+      ) : (
+        <p className="text-center text-gray-500">
+          More featured furniture coming soon.
+        </p>
+      )}
     </section>
   );
 };
 
 export default HomeFeatured;
-

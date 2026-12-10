@@ -1,21 +1,26 @@
+
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+
 import type {
   AdminUsersState,
   UpdateUserRolePayload,
   UpdateUserStatusPayload,
 } from "../../../types/interface/Admin/AdminUser.interface";
+
 import {
   deleteAdminUserfns,
   getAdminUsersfns,
   updateUserRolefns,
   updateUserStatusfns,
-} from "../../../services/helper/api-functions/adminUser.function";
+} from "../../../services/helper/api-functions/admin/adminUser.function";
 
 const initialState: AdminUsersState = {
   isLoading: false,
   isError: null,
   adminUsers: [],
   searchTerm: "",
+  roleFilter: "all",
+
   pagination: {
     totalItems: 0,
     totalPages: 0,
@@ -59,7 +64,10 @@ export const updateUserRoleThunk = createAsyncThunk(
 export const updateUserStatusThunk = createAsyncThunk(
   "admin-users/update-status",
   async (payload: UpdateUserStatusPayload, { rejectWithValue }) => {
-    const response = await updateUserStatusfns(payload.rowId, payload.isActive);
+    const response = await updateUserStatusfns(
+      payload.rowId,
+      payload.isActive,
+    );
 
     if (response.success) {
       return response;
@@ -82,23 +90,6 @@ export const deleteAdminUserThunk = createAsyncThunk(
     return rejectWithValue(response.message);
   },
 );
-
-//Get all users
-// export const getAllUsersThunk = createAsyncThunk(
-//   "adminUsers/getAllUsers",
-//   async (
-//     { page, limit }: { page: number; limit: number },
-//     { rejectWithValue },
-//   ) => {
-//     const response = await getAllUsers(page, limit);
-
-//     if (!response.success) {
-//       return rejectWithValue(response.message);
-//     }
-
-//     return response;
-//   },
-// );
 
 const adminUsersSlice = createSlice({
   name: "adminUsers",
@@ -126,8 +117,15 @@ const adminUsersSlice = createSlice({
       state.searchTerm = action.payload;
       state.pagination.page = 1;
     },
+
     setPage: (state, action) => {
       state.pagination.page = action.payload;
+    },
+
+    // Filter Users by Role
+    setRoleFilter: (state, action) => {
+      state.roleFilter = action.payload;
+      state.pagination.page = 1;
     },
   },
 
@@ -199,6 +197,7 @@ const adminUsersSlice = createSlice({
         );
 
         state.pagination.totalItems = state.adminUsers.length;
+
         state.pagination.totalPages = Math.ceil(
           state.pagination.totalItems / state.pagination.limit,
         );
@@ -213,7 +212,13 @@ const adminUsersSlice = createSlice({
   },
 });
 
-export const { setPrev, setNext, setLimit, setSearchTerm, setPage } =
-  adminUsersSlice.actions;
+export const {
+  setPrev,
+  setNext,
+  setLimit,
+  setSearchTerm,
+  setPage,
+  setRoleFilter,
+} = adminUsersSlice.actions;
 
 export default adminUsersSlice.reducer;

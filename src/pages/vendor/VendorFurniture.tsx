@@ -1,73 +1,450 @@
 
-import { FiPlus, FiSearch, FiSliders } from "react-icons/fi";
-import VendorPageHeader from "../../components/vendor/VendorPageHeader";
-import { vendorFurniture } from "../../services/json/vendor/vendorFurniture.json";
-import VendorFurnitureCard from "../../components/vendor/VendorFurnitureCard";
+import { useEffect } from "react";
 
+import {
+  Box,
+  InputAdornment,
+  MenuItem,
+  TextField,
+  Typography,
+} from "@mui/material";
+
+import {
+  FiSearch,
+  FiPackage,
+  FiSliders,
+  FiLayers,
+} from "react-icons/fi";
+
+import VendorPageHeader from "../../components/vendor/Furniture/VendorPageHeader";
+import VendorFurnitureTable from "../../components/vendor/Furniture/VendorFurnitureTable";
+import VendorFurnitureDialog from "../../components/vendor/Furniture/VendorFurnitureDialog";
+
+import {
+  getVendorFurnitureThunk,
+  setVendorFurnitureSearch,
+  setVendorFurnitureAvailability,
+} from "../../store/slice/vendor/vendorFurniture.slice";
+
+import { getAllAdminCategoriesThunk } from "../../store/slice/admin/category.slice";
+
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
 
 const VendorFurniture = () => {
+  const dispatch = useAppDispatch();
+
+  const {
+    isLoading,
+    page,
+    limit,
+    searchTerm,
+    availabilityFilter,
+    total,
+  } = useAppSelector((state) => state.vendorFurniture);
+
+  const categories = useAppSelector(
+    (state) => state.category.allCategories,
+  );
+
+  useEffect(() => {
+    dispatch(getAllAdminCategoriesThunk());
+  }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(
+      getVendorFurnitureThunk({
+        page,
+        limit,
+        searchTerm,
+        availabilityFilter,
+      }),
+    );
+  }, [dispatch, page, limit, searchTerm, availabilityFilter]);
+
   return (
-    <div>
+    <Box
+      sx={{
+        width: "100%",
+        minWidth: 0,
+        pb: 4,
+      }}
+    >
       <VendorPageHeader
-        eyebrow="YOUR COLLECTION"
-        title="Furniture inventory"
-        description="Showcase your collection and keep your rental catalogue organised."
+        eyebrow="VENDOR WORKSPACE"
+        title="My Furniture"
+        description="Manage your collection, organise your catalogue and keep every rental item up to date."
         actionLabel="Add New Furniture"
       />
 
-      <div className="mb-7 flex flex-col justify-between gap-3 rounded-2xl border border-[#ECEBE5] bg-white p-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap gap-2">
-          {["All Items", "Available", "Rented", "Maintenance"].map((item, index) => (
-            <button
-              type="button"
-              key={item}
-              className={`rounded-lg px-4 py-2.5 text-[10px] font-bold transition ${
-                index === 0
-                  ? "bg-[#17243D] text-white"
-                  : "text-[#7E899B] hover:bg-[#F6F3EA] hover:text-[#17243D]"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex gap-2">
-          <div className="flex h-10 min-w-0 items-center gap-2 rounded-lg border border-[#ECEBE5] px-3">
-            <FiSearch size={15} className="text-[#929AAA]" />
-            <input
-              readOnly
-              placeholder="Search furniture"
-              className="w-full bg-transparent text-xs outline-none placeholder:text-[#A0A8B5]"
-            />
-          </div>
-          <button
-            type="button"
-            className="flex h-10 items-center gap-2 rounded-lg border border-[#ECEBE5] px-3 text-xs font-semibold text-[#526078] hover:bg-[#FFF9EA]"
-          >
-            <FiSliders size={15} /> Filter
-          </button>
-        </div>
-      </div>
-
-      <div className="mb-6 flex items-center justify-between">
-        <p className="text-xs font-semibold text-[#929AAA]">
-          Showing <span className="font-extrabold text-[#17243D]">04</span> furniture items
-        </p>
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-lg bg-[#17243D] px-4 py-2.5 text-[10px] font-bold text-white hover:bg-[#263B55]"
+      {/* Overview */}
+      <Box
+        sx={{
+          mt: 3.5,
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+          },
+          gap: 2,
+        }}
+      >
+        {/* Total Furniture */}
+        <Box
+          sx={{
+            position: "relative",
+            overflow: "hidden",
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            p: 2.5,
+            borderRadius: 3,
+            background:
+              "linear-gradient(115deg, #17243D 0%, #263B5E 100%)",
+            color: "#FFFFFF",
+            boxShadow: "0 12px 28px rgba(23,36,61,0.12)",
+            "&::after": {
+              content: '""',
+              position: "absolute",
+              width: 125,
+              height: 125,
+              borderRadius: "50%",
+              border: "1px solid rgba(221,190,112,0.22)",
+              right: -35,
+              top: -55,
+            },
+          }}
         >
-          <FiPlus size={14} /> Add Furniture
-        </button>
-      </div>
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: 2.5,
+              color: "#E5C46B",
+              backgroundColor: "rgba(229,196,107,0.14)",
+              flexShrink: 0,
+            }}
+          >
+            <FiPackage size={22} />
+          </Box>
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {vendorFurniture.map((item) => (
-          <VendorFurnitureCard key={item.id} item={item} />
-        ))}
-      </div>
-    </div>
+          <Box sx={{ position: "relative", zIndex: 1 }}>
+            <Typography
+              fontSize={11}
+              fontWeight={800}
+              letterSpacing={1.5}
+              color="#DDBE70"
+              textTransform="uppercase"
+            >
+              Catalogue records
+            </Typography>
+
+            <Typography fontSize={25} fontWeight={800} mt={0.3}>
+              {total}
+            </Typography>
+
+            <Typography fontSize={12} color="rgba(255,255,255,0.68)">
+              Total furniture in your collection
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Categories */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            p: 2.5,
+            borderRadius: 3,
+            backgroundColor: "#F7F1E5",
+            border: "1px solid #E8DCC3",
+            boxShadow: "0 8px 24px rgba(23,36,61,0.045)",
+          }}
+        >
+          <Box
+            sx={{
+              width: 48,
+              height: 48,
+              display: "grid",
+              placeItems: "center",
+              borderRadius: 2.5,
+              color: "#A47B2E",
+              backgroundColor: "#EDE1C7",
+              flexShrink: 0,
+            }}
+          >
+            <FiLayers size={22} />
+          </Box>
+
+          <Box>
+            <Typography
+              fontSize={11}
+              fontWeight={800}
+              letterSpacing={1.5}
+              color="#92712F"
+              textTransform="uppercase"
+            >
+              Categories
+            </Typography>
+
+            <Typography
+              fontSize={25}
+              fontWeight={800}
+              color="#17243D"
+              mt={0.3}
+            >
+              {categories.length}
+            </Typography>
+
+            <Typography fontSize={12} color="#858B96">
+              Available category records
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+
+      {/* Search and Filters */}
+      <Box
+        sx={{
+          mt: 3,
+          mb: 2,
+          p: { xs: 2, sm: 2.5 },
+          borderRadius: 2.5,
+          backgroundColor: "#F8F5EE",
+          border: "1px solid #E8DFC9",
+          boxShadow: "0 8px 24px rgba(23,36,61,0.035)",
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: { xs: "flex-start", sm: "center" },
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1.5,
+            mb: 2,
+          }}
+        >
+          <Box>
+            <Box display="flex" alignItems="center" gap={1}>
+              <FiSliders color="#B18C43" size={17} />
+
+              <Typography fontSize={15} fontWeight={800} color="#17243D">
+                Catalogue filters
+              </Typography>
+            </Box>
+
+            <Typography fontSize={12} color="#858B96" mt={0.4}>
+              Find and organise your furniture items
+            </Typography>
+          </Box>
+
+          <Typography
+            fontSize={11}
+            fontWeight={700}
+            color="#92712F"
+            sx={{
+              px: 1.3,
+              py: 0.7,
+              borderRadius: 5,
+              backgroundColor: "#EDE1C7",
+              border: "1px solid #E3D5B8",
+            }}
+          >
+            {total} RECORDS
+          </Typography>
+        </Box>
+
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "minmax(0, 1fr) 210px",
+            },
+            gap: 1.5,
+          }}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Search by furniture name..."
+            value={searchTerm}
+            onChange={(event) =>
+              dispatch(setVendorFurnitureSearch(event.target.value))
+            }
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <FiSearch size={17} color="#A47B2E" />
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+                backgroundColor: "#FFFFFF",
+                minHeight: 44,
+                "& fieldset": {
+                  borderColor: "#E4DCCB",
+                },
+                "&:hover fieldset": {
+                  borderColor: "#C5A65F",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "#B18C43",
+                },
+              },
+              "& input": {
+                fontSize: 13,
+                color: "#17243D",
+              },
+            }}
+          />
+
+          <TextField
+            select
+            fullWidth
+            size="small"
+            value={availabilityFilter}
+            onChange={(event) =>
+              dispatch(setVendorFurnitureAvailability(event.target.value))
+            }
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+                backgroundColor: "#FFFFFF",
+                minHeight: 44,
+                "& fieldset": {
+                  borderColor: "#E4DCCB",
+                },
+                "&:hover fieldset": {
+                  borderColor: "#C5A65F",
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: "#B18C43",
+                },
+              },
+              "& .MuiSelect-select": {
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#17243D",
+              },
+            }}
+          >
+            <MenuItem value="All">All Items</MenuItem>
+            <MenuItem value="Available">Available</MenuItem>
+            <MenuItem value="Unavailable">Unavailable</MenuItem>
+          </TextField>
+        </Box>
+      </Box>
+
+      {/* Furniture Inventory */}
+      <Box
+        sx={{
+          borderRadius: 2.5,
+          overflow: "hidden",
+          backgroundColor: "#F5F0E5",
+          border: "1px solid #E3D5B8",
+          boxShadow: "0 10px 30px rgba(23,36,61,0.07)",
+        }}
+      >
+        {/* Inventory Heading */}
+        <Box
+          sx={{
+            px: { xs: 2, sm: 2.5 },
+            py: 2,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 1,
+            background:
+              "linear-gradient(110deg, #17243D 0%, #263B5E 100%)",
+            borderBottom: "1px solid #B18C43",
+          }}
+        >
+          <Box>
+            <Typography
+              fontSize={15}
+              fontWeight={800}
+              color="#FFFFFF"
+            >
+              Furniture inventory
+            </Typography>
+
+            <Typography
+              fontSize={11}
+              color="#D7DCE5"
+              mt={0.3}
+            >
+              Your listed furniture and rental details
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{
+              px: 1.3,
+              py: 0.7,
+              borderRadius: 1.5,
+              backgroundColor: "rgba(221,190,112,0.16)",
+              color: "#E5C46B",
+              border: "1px solid rgba(221,190,112,0.35)",
+              fontSize: 10,
+              fontWeight: 800,
+              letterSpacing: 0.5,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {isLoading ? "LOADING" : "LIVE LIST"}
+          </Box>
+        </Box>
+
+        {/* Inventory Content */}
+        {isLoading ? (
+          <Box
+            sx={{
+              minHeight: 220,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1.2,
+              backgroundColor: "#F5F0E5",
+            }}
+          >
+            <Box
+              sx={{
+                width: 34,
+                height: 34,
+                border: "3px solid #E3D5B8",
+                borderTopColor: "#B18C43",
+                borderRadius: "50%",
+                animation: "vendorFurnitureSpin 0.8s linear infinite",
+                "@keyframes vendorFurnitureSpin": {
+                  to: {
+                    transform: "rotate(360deg)",
+                  },
+                },
+              }}
+            />
+
+            <Typography
+              fontSize={13}
+              color="#858B96"
+              fontWeight={600}
+            >
+              Loading your furniture...
+            </Typography>
+          </Box>
+        ) : (
+          <VendorFurnitureTable />
+        )}
+      </Box>
+
+      <VendorFurnitureDialog />
+    </Box>
   );
 };
 

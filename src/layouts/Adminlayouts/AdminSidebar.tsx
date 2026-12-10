@@ -24,7 +24,6 @@ import {
   FiStar,
   FiArrowLeft,
   FiLogOut,
-  FiUserCheck,
   FiCreditCard,
   FiSettings,
 } from "react-icons/fi";
@@ -71,11 +70,6 @@ const menuItems = [
     title: "Users",
     path: "/admin/users",
     icon: <FiUsers />,
-  },
-  {
-    title: "Vendors",
-    path: "/admin/vendors",
-    icon: <FiUserCheck />,
   },
   {
     title: "Payments",

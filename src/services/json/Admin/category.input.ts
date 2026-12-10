@@ -1,4 +1,3 @@
-
 export const categoryInput = [
   {
     name: "name",

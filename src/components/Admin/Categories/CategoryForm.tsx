@@ -1,9 +1,4 @@
-import {
-  Box,
-  MenuItem,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, MenuItem, TextField, Typography } from "@mui/material";
 
 export interface CategoryFormValue {
   name: string;
@@ -38,7 +33,9 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
       <Box>
-        <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}>
+        <Typography
+          sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}
+        >
           Category Name
         </Typography>
 
@@ -53,7 +50,9 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
       </Box>
 
       <Box>
-        <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}>
+        <Typography
+          sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}
+        >
           Description
         </Typography>
 
@@ -69,7 +68,9 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
       </Box>
 
       <Box>
-        <Typography sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}>
+        <Typography
+          sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}
+        >
           Category Status
         </Typography>
 

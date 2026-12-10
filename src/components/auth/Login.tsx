@@ -19,6 +19,7 @@ import { loginSchema } from "../../services/validation/login.validation";
 import { loginInputData } from "../../services/json/auth/login.json";
 
 import { loginUserThunk } from "../../store/slice/auth.slice";
+import store from "../../store/store";
 
 const Login = () => {
   const dispatch = useAppDispatch();
@@ -35,31 +36,34 @@ const Login = () => {
     resolver: yupResolver(loginSchema),
   });
 
-const handleLogin = async (data: LoginPayload) => {
-  try {
-    const response = await dispatch(loginUserThunk(data)).unwrap();
+  const handleLogin = async (data: LoginPayload) => {
+    try {
+      const response = await dispatch(loginUserThunk(data)).unwrap();
 
-const role = response.data?.role;
+      console.log("LOGIN RESPONSE:", response);
 
-if (role === "admin") {
-  toast.success("Admin Login Successfully");
-  navigate("/admin");
-} else if (role === "vendor") {
-  toast.success("Vendor Login Successfully");
-  navigate("/vendor");
-} else {
-  toast.success("User Login Successfully");
-  navigate("/");
-}
-  } catch (error) {
-    toast.error(
-      typeof error === "string"
-        ? error
-        : "Login failed. Please try again.",
-    );
-  }
-};
+      console.log("AUTH STATE AFTER LOGIN:", store.getState().auth);
 
+      const role = response.data?.role;
+
+      if (role === "admin") {
+        toast.success("Admin Login Successfully");
+        navigate("/admin");
+      } else if (role === "vendor") {
+        toast.success("Vendor Login Successfully");
+        navigate("/vendor");
+      } else {
+        toast.success("User Login Successfully");
+        navigate("/");
+      }
+    } catch (error) {
+      console.log("LOGIN ERROR:", error);
+
+      toast.error(
+        typeof error === "string" ? error : "Login failed. Please try again.",
+      );
+    }
+  };
   return (
     <Box
       sx={{
@@ -200,21 +204,15 @@ if (role === "admin") {
           backgroundImage:
             "radial-gradient(circle at 100% 0%, rgba(221,190,112,0.12), transparent 38%)",
 
-          "& .MuiInputLabel-root": {
-            color: "#C0C8D4",
-          },
-
-          "& .MuiInputLabel-root.Mui-focused": {
-            color: "#DDBE70",
-          },
+          // INPUT FIELD BACKGROUND AND BORDER
 
           "& .MuiOutlinedInput-root": {
-            color: "#FFFFFF",
-            bgcolor: "rgba(255,255,255,0.06)",
+            bgcolor: "#FFFFFF",
+            color: "#000000",
             borderRadius: "12px",
 
             "& fieldset": {
-              borderColor: "rgba(255,255,255,0.18)",
+              borderColor: "#CCCCCC",
               borderRadius: "12px",
             },
 
@@ -227,38 +225,37 @@ if (role === "admin") {
             },
           },
 
-          // INPUT TEXT COLOR FIX
+          // INPUT TEXT COLOR
 
           "& .MuiInputBase-input": {
-            color: "#FFFFFF !important",
-            caretColor: "#DDBE70",
+            color: "#000000 !important",
+            caretColor: "#17243D",
+          },
+
+          // INPUT LABEL COLOR
+
+          "& .MuiInputLabel-root": {
+            color: "#555555",
+          },
+
+          "& .MuiInputLabel-root.Mui-focused": {
+            color: "#DDBE70",
           },
 
           // PLACEHOLDER COLOR
 
           "& .MuiInputBase-input::placeholder": {
-            color: "#AAB5C5",
+            color: "#777777",
             opacity: 1,
           },
 
           // CHROME AUTOFILL FIX
 
           "& .MuiInputBase-input:-webkit-autofill": {
-            WebkitBoxShadow: "0 0 0 100px #24334D inset",
-            WebkitTextFillColor: "#FFFFFF",
-            caretColor: "#DDBE70",
+            WebkitBoxShadow: "0 0 0 100px #FFFFFF inset",
+            WebkitTextFillColor: "#000000",
+            caretColor: "#17243D",
             borderRadius: "12px",
-            transition: "background-color 9999s ease-in-out 0s",
-          },
-
-          "& .MuiInputBase-input:-webkit-autofill:hover": {
-            WebkitBoxShadow: "0 0 0 100px #24334D inset",
-            WebkitTextFillColor: "#FFFFFF",
-          },
-
-          "& .MuiInputBase-input:-webkit-autofill:focus": {
-            WebkitBoxShadow: "0 0 0 100px #24334D inset",
-            WebkitTextFillColor: "#FFFFFF",
           },
 
           "& .MuiFormHelperText-root": {
@@ -318,7 +315,7 @@ if (role === "admin") {
 
         <Box
           component="form"
-         onSubmit={handleSubmit(handleLogin)}
+          onSubmit={handleSubmit(handleLogin)}
           noValidate
           sx={{ width: "100%" }}
         >
@@ -412,7 +409,7 @@ if (role === "admin") {
               letterSpacing: 0.7,
             }}
           >
-            YOUR ACCOUNT IS SAFE & SECURE
+            YOUR ACCOUNT IS SAFE &amp; SECURE
           </Typography>
         </Box>
       </Box>

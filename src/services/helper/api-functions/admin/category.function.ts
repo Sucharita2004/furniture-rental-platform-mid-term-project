@@ -1,8 +1,14 @@
 import { ID, Query } from "appwrite";
-import { categoryBucketId, categoryTableId, databaseId, storage, tabledb } from "../../../lib/AppwriteClient";
-import type { CategoryFormValues } from "../../../types/interface/Admin/category.interface";
+import {
+  categoryBucketId,
+  categoryTableId,
+  databaseId,
+  storage,
+  tabledb,
+} from "../../../../lib/AppwriteClient";
+import type { Category, CategoryFormValues } from "../../../../types/interface/Admin/category.interface";
 
-
+const furnitureTableId = import.meta.env.VITE_APPWRITE_FURNITURE_TABLE_ID;
 
 const checkConfiguration = () => {
   if (!databaseId || !categoryTableId || !categoryBucketId) {
@@ -11,10 +17,51 @@ const checkConfiguration = () => {
 };
 
 export const getCategoryImageUrl = (imageId: string) => {
-  return storage.getFileView({
-    bucketId: categoryBucketId,
-    fileId: imageId,
-  }).toString();
+  return storage
+    .getFileView({
+      bucketId: categoryBucketId,
+      fileId: imageId,
+    })
+    .toString();
+};
+
+export const getAllAdminCategoriesfns = async () => {
+  checkConfiguration();
+
+  const allRows: Category[] = [];
+  const limit = 100;
+  let offset = 0;
+
+  try {
+    while (true) {
+      const response = await tabledb.listRows({
+        databaseId,
+        tableId: categoryTableId,
+        queries: [
+          Query.limit(limit),
+          Query.offset(offset),
+          Query.orderDesc("$createdAt"),
+        ],
+      });
+      const categoryRows = response.rows as unknown as Category[];
+
+      allRows.push(...categoryRows);
+
+      offset += response.rows.length;
+
+      if (response.rows.length === 0 || offset >= response.total) {
+        break;
+      }
+    }
+
+    return {
+      rows: allRows,
+      total: allRows.length,
+    };
+  } catch (error) {
+    console.error("Get All Categories Error:", error);
+    throw error;
+  }
 };
 
 export const getadminCategoryListfns = async (params: {
@@ -39,9 +86,7 @@ export const getadminCategoryListfns = async (params: {
   };
 };
 
-export const createCategoryfns = async (
-  payload: CategoryFormValues,
-) => {
+export const createCategoryfns = async (payload: CategoryFormValues) => {
   checkConfiguration();
 
   if (!payload.image) {
@@ -158,7 +203,7 @@ export const statusUpdateCategoryfns = async (category: {
     tableId: categoryTableId,
     rowId: category.id,
     data: {
-      isPublished: !category.isPublished,
+      isPublished: category.isPublished,
     },
   });
 };
@@ -168,6 +213,22 @@ export const deleteCategoryfns = async (category: {
   imageId: string;
 }) => {
   checkConfiguration();
+
+  if (!furnitureTableId) {
+    throw new Error("Furniture table configuration is missing.");
+  }
+
+  const furnitureResponse = await tabledb.listRows({
+    databaseId,
+    tableId: furnitureTableId,
+    queries: [Query.equal("categoryId", category.id), Query.limit(10)],
+  });
+
+  if (furnitureResponse.total > 0) {
+    throw new Error(
+      "Cannot delete this category. Furniture products are assigned to this category.",
+    );
+  }
 
   await tabledb.deleteRow({
     databaseId,
@@ -182,7 +243,7 @@ export const deleteCategoryfns = async (category: {
         fileId: category.imageId,
       });
     } catch (error) {
-      console.error("Category deleted but image cleanup failed:", error);
+      console.error("Category image cleanup failed:", error);
     }
   }
 

@@ -60,18 +60,17 @@ export const registerfns = async (data: SignupPayload) => {
 };
 
 // Login User
+
 export const loginfns = async (data: LoginPayload) => {
   try {
-    // Create Login Session
     await account.createEmailPasswordSession({
       email: data.email,
       password: data.password,
     });
 
-  
+    
     const loggedInUser = await account.get();
 
-    
     const response = await tabledb.listRows({
       databaseId: import.meta.env.VITE_APPWRITE_DATABASE_ID,
       tableId: import.meta.env.VITE_APPWRITE_USERS_TABLE_ID,
@@ -80,7 +79,6 @@ export const loginfns = async (data: LoginPayload) => {
       ],
     });
 
-    // Check User Profile
     if (response.rows.length === 0) {
       await account.deleteSession({
         sessionId: "current",
@@ -95,7 +93,6 @@ export const loginfns = async (data: LoginPayload) => {
 
     const user = response.rows[0];
 
-    // Check Inactive User
     if (user.isActive === false) {
       await account.deleteSession({
         sessionId: "current",
@@ -111,7 +108,12 @@ export const loginfns = async (data: LoginPayload) => {
     return {
       success: true,
       message: "User Login Successfully",
-      data: user,
+      data: {
+        $id: loggedInUser.$id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     };
   } catch (error: any) {
     return {
@@ -121,6 +123,7 @@ export const loginfns = async (data: LoginPayload) => {
     };
   }
 };
+
 
 // Logout User
 export const logoutfns = async () => {

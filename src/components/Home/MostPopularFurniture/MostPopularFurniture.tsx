@@ -1,47 +1,110 @@
+import { useMemo } from "react";
 
-import type { Furniture } from "../../../types/interface/User/Furniture.interface";
+import { useAppSelector } from "../../../hooks/useRedux";
 import FurnitureCard from "../HomeFeatured/FurnitureCard";
 
-interface MostPopularFurnitureProps {
-  furnitureData: Furniture[];
-}
+const MostPopularFurniture = () => {
+  const { products, isLoading, isError } = useAppSelector(
+    (state) => state.product,
+  );
 
-const MostPopularFurniture = ({
-  furnitureData,
-}: MostPopularFurnitureProps) => {
+  const categories = useAppSelector((state) => state.category.allCategories);
+
+  const wishlistByUser = useAppSelector(
+    (state) => state.wishlist.wishlistByUser,
+  );
+
+  const popularFurniture = useMemo(() => {
+    const wishlistCount: Record<string, number> = {};
+
+    Object.values(wishlistByUser).forEach((wishlist) => {
+      wishlist.forEach((item) => {
+        wishlistCount[item.furnitureId] =
+          (wishlistCount[item.furnitureId] ?? 0) + 1;
+      });
+    });
+
+    const availableProducts = products.filter(
+      (item) => item.isPublished === true && item.isAvailable === true,
+    );
+
+    const latestProducts = [...availableProducts]
+      .sort(
+        (a, b) =>
+          new Date(b.$createdAt ?? 0).getTime() -
+          new Date(a.$createdAt ?? 0).getTime(),
+      )
+      .slice(0, 4);
+
+    const featuredProducts = [...availableProducts]
+      .filter(
+        (item) => !latestProducts.some((latest) => latest.$id === item.$id),
+      )
+      .slice(0, 4);
+
+    const excludedIds = new Set([
+      ...latestProducts.map((item) => item.$id),
+      ...featuredProducts.map((item) => item.$id),
+    ]);
+
+    return availableProducts
+      .filter((item) => !excludedIds.has(item.$id))
+      .sort((a, b) => {
+        const wishlistDifference =
+          (wishlistCount[b.$id] ?? 0) - (wishlistCount[a.$id] ?? 0);
+
+        if (wishlistDifference !== 0) {
+          return wishlistDifference;
+        }
+
+        return Number(b.pricePerDay) - Number(a.pricePerDay);
+      })
+      .slice(0, 4);
+  }, [products, wishlistByUser]);
+
+  if (isLoading) {
+    return <p className="text-center py-10">Loading furniture...</p>;
+  }
+
+  if (isError) {
+    return <p className="text-center py-10 text-red-500">{isError}</p>;
+  }
+
   return (
-    <section className="w-full bg-[#FFF9FA] py-10 sm:py-12 md:py-14 lg:py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-16 px-4 sm:px-6 lg:px-12 bg-[#F8F5EF]">
+      <div className="text-center mb-10">
+        <p className="text-[#B08D3B] font-semibold tracking-widest uppercase text-sm">
+          Customer Favorites
+        </p>
 
-        {/* Section Heading */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
-          <div>
-            <p className="text-[#B08D3B] text-xs sm:text-sm font-semibold uppercase tracking-wider">
-              Customer Favorites
-            </p>
-
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#17243D] mt-1">
-              Most Popular Furniture
-            </h2>
-
-            <p className="text-gray-500 text-sm sm:text-base mt-2 max-w-xl leading-6">
-              Discover the furniture pieces our customers love the most.
-              Find your favorite and rent it for your space.
-            </p>
-          </div>
-        </div>
-
-        {/* Furniture Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 mt-6 sm:mt-8">
-          {furnitureData.slice(4, 8).map((item) => (
-            <FurnitureCard
-              key={item.id}
-              item={item}
-            />
-          ))}
-        </div>
-
+        <h2 className="text-3xl sm:text-4xl font-bold text-[#17243D] mt-2">
+          Most Popular Furniture
+        </h2>
       </div>
+
+      {popularFurniture.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {popularFurniture.map((item) => {
+            const category = categories.find(
+              (category) => category.$id === item.categoryId,
+            );
+
+            return (
+              <FurnitureCard
+                key={item.$id}
+                item={{
+                  ...item,
+                  category: category?.name ?? "Furniture",
+                }}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <p className="text-center text-gray-500">
+          More popular furniture coming soon.
+        </p>
+      )}
     </section>
   );
 };
