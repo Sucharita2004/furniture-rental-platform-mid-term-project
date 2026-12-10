@@ -1,4 +1,3 @@
-
 import {
   FiHeart,
   FiShoppingBag,
@@ -11,13 +10,9 @@ import { toast } from "sonner";
 
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
 
-import {
-  removeFromWishlist,
-} from "../../store/slice/wishlist.slice";
+import { removeFromWishlist } from "../../store/slice/wishlist.slice";
 
-import {
-  addToCart,
-} from "../../store/slice/cart.slice";
+import { addToCart } from "../../store/slice/cart.slice";
 
 import { getProductImageUrl } from "../../services/helper/api-functions/user/product.function";
 
@@ -32,8 +27,7 @@ const Wishlist = () => {
   const userId = user?.$id;
 
   const wishlistItems = useAppSelector(
-    (state) =>
-      state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST,
+    (state) => state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST,
   );
 
   const handleRemoveWishlist = (furnitureId: string) => {
@@ -207,9 +201,7 @@ const Wishlist = () => {
 
                       <button
                         type="button"
-                        onClick={() =>
-                          handleRemoveWishlist(item.furnitureId)
-                        }
+                        onClick={() => handleRemoveWishlist(item.furnitureId)}
                         className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition"
                         title="Remove from wishlist"
                       >
@@ -247,9 +239,7 @@ const Wishlist = () => {
                     {/* Price & Cart */}
                     <div className="flex items-center justify-between mt-5 gap-3">
                       <div>
-                        <p className="text-xs text-gray-400">
-                          Starting from
-                        </p>
+                        <p className="text-xs text-gray-400">Starting from</p>
 
                         <p className="text-xl font-bold text-[#17243D]">
                           ₹{item.pricePerDay}
@@ -278,10 +268,7 @@ const Wishlist = () => {
           /* Empty Wishlist */
           <div className="bg-white rounded-3xl border border-dashed border-gray-300 py-16 px-6 text-center">
             <div className="w-20 h-20 rounded-full bg-[#FFF4D8] flex items-center justify-center mx-auto mb-5">
-              <FiHeart
-                size={36}
-                className="text-[#B08D3B]"
-              />
+              <FiHeart size={36} className="text-[#B08D3B]" />
             </div>
 
             <h3 className="text-2xl font-bold text-[#17243D]">
@@ -289,8 +276,8 @@ const Wishlist = () => {
             </h3>
 
             <p className="text-gray-500 mt-3 max-w-md mx-auto">
-              You haven't saved any furniture yet. Explore our collection
-              and add your favorite pieces here.
+              You haven't saved any furniture yet. Explore our collection and
+              add your favorite pieces here.
             </p>
 
             <Link

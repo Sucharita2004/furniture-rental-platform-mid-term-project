@@ -5,6 +5,7 @@ import {
   FiPackage,
   FiShoppingCart,
   FiHeart,
+  FiCheck,
 } from "react-icons/fi";
 import { toast } from "sonner";
 
@@ -46,7 +47,8 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
   );
 
   const wishlistItems = useAppSelector(
-    (state) => state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST,
+    (state) =>
+      state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST,
   );
 
   const isInCart = cartItems.some(
@@ -56,6 +58,8 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
   const isInWishlist = wishlistItems.some(
     (wishlistItem) => wishlistItem.furnitureId === item.$id,
   );
+
+  const isAvailable = item.isAvailable && item.stock > 0;
 
   // Add to Cart
   const handleAddToCart = (
@@ -69,7 +73,7 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
       return;
     }
 
-    if (!item.isAvailable || item.stock <= 0) {
+    if (!isAvailable) {
       toast.error("This furniture is currently unavailable.");
       return;
     }
@@ -97,7 +101,7 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
     );
   };
 
-  // Add or Remove from Wishlist
+  // Add or Remove Wishlist
   const handleWishlist = (
     event: React.MouseEvent<HTMLButtonElement>,
   ) => {
@@ -132,133 +136,171 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
   };
 
   return (
-    <div className="group bg-white rounded-2xl overflow-hidden border border-[#EEE8DC] hover:border-[#DDBE70] hover:shadow-xl transition-all duration-300">
+    <article className="group relative overflow-hidden rounded-[26px] border border-[#D8CCB8] bg-[#EAE2D4] shadow-[0_8px_28px_rgba(23,36,61,0.06)] transition-all duration-500 ease-out hover:border-[#B99B61] hover:shadow-[0_20px_45px_rgba(23,36,61,0.12)]">
 
-      {/* Furniture Image */}
-      <div className="relative h-64 overflow-hidden bg-[#F2EEE5]">
-        {item.image ? (
-          <img
-            src={getProductImageUrl(item.image)}
-            alt={item.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-[#B08D3B]">
-            <FiPackage size={42} />
-          </div>
-        )}
+      {/* Image Section */}
+      <div className="relative m-2.5 overflow-hidden rounded-[21px] bg-[#DED3C1]">
 
-        <span className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-white/95 text-[#17243D] text-xs font-semibold">
-          {item.category ?? "Furniture"}
-        </span>
+        <Link
+          to={`/furniture/${item.$id}`}
+          className="relative block h-[270px] overflow-hidden sm:h-[290px]"
+        >
+          {item.image ? (
+            <img
+              src={getProductImageUrl(item.image)}
+              alt={item.name}
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[#A1844D]">
+              <FiPackage size={48} />
+            </div>
+          )}
 
-        <span className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-[#17243D] text-[#DDBE70] text-xs font-semibold">
-          {item.isAvailable && item.stock > 0
-            ? "Available"
-            : "Unavailable"}
-        </span>
+          {/* Image Bottom Gradient */}
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#17243D]/45 to-transparent opacity-70" />
 
-        {/* Wishlist Button */}
+          {/* Category */}
+          <span className="absolute left-4 top-4 rounded-full border border-[#D8CCB8] bg-[#F1EBDD]/95 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#243653] shadow-sm backdrop-blur-sm">
+            {item.category ?? "Furniture"}
+          </span>
+
+          {/* Availability */}
+          <span
+            className={`absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] backdrop-blur-md ${
+              isAvailable
+                ? "bg-[#E8F0E5]/95 text-[#426B49]"
+                : "bg-[#F7E6E2]/95 text-[#A34E42]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isAvailable ? "bg-[#4F8756]" : "bg-[#B45A4C]"
+              }`}
+            />
+            {isAvailable ? "Available" : "Unavailable"}
+          </span>
+        </Link>
+
+        {/* Wishlist */}
         <button
           type="button"
           onClick={handleWishlist}
-          className={`absolute bottom-4 right-4 w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-200 ${
+          className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm transition-colors duration-300 ${
             isInWishlist
-              ? "bg-[#A47B2E] text-white"
-              : "bg-white text-[#17243D] hover:bg-[#DDBE70]"
+              ? "border-[#A47B2E] bg-[#A47B2E] text-white"
+              : "border-[#D8CCB8] bg-[#F1EBDD] text-[#243653] hover:border-[#DDBE70] hover:bg-[#DDBE70] hover:text-[#17243D]"
           }`}
-          title={
-            isInWishlist
-              ? "Remove from wishlist"
-              : "Add to wishlist"
-          }
-          aria-label={
-            isInWishlist
-              ? "Remove from wishlist"
-              : "Add to wishlist"
-          }
+          title={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isInWishlist ? "Remove from wishlist" : "Add to wishlist"}
         >
           <FiHeart
-            size={19}
+            size={18}
             className={isInWishlist ? "fill-current" : ""}
           />
         </button>
       </div>
 
-      {/* Furniture Details */}
-      <div className="p-5">
-        <Link
-          to={`/furniture/${item.$id}`}
-          className="block"
-        >
-          <h3 className="text-lg font-bold text-[#17243D] truncate group-hover:text-[#A47B2E] transition">
-            {item.name}
-          </h3>
+      {/* Content */}
+      <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
 
-          <p className="text-sm text-gray-500 mt-2 leading-relaxed line-clamp-2 min-h-10">
+        {/* Product Name */}
+        <div className="flex items-start justify-between gap-3">
+          <Link
+            to={`/furniture/${item.$id}`}
+            className="min-w-0 flex-1"
+          >
+            <h3 className="truncate text-xl font-semibold tracking-tight text-[#17243D] transition-colors duration-300 group-hover:text-[#A47B2E]">
+              {item.name}
+            </h3>
+          </Link>
+
+          <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D3C6B0] text-[#A1844D] transition-colors duration-300 group-hover:border-[#DDBE70] group-hover:bg-[#DDBE70] group-hover:text-[#17243D]">
+            <FiArrowUpRight size={15} />
+          </span>
+        </div>
+
+        {/* Description */}
+        <Link to={`/furniture/${item.$id}`}>
+          <p className="mt-3 min-h-[48px] line-clamp-2 text-[13px] leading-6 text-[#756F65]">
             {item.description}
           </p>
         </Link>
 
-        {/* Price */}
-        <div className="flex items-end justify-between mt-5 pt-4 border-t border-[#F0ECE3]">
+        {/* Price Section */}
+        <div className="mt-5 flex items-end justify-between border-t border-[#D8CCB8] pt-4">
+
           <div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold text-[#17243D]">
+            <span className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#947747]">
+              Rental Price
+            </span>
+
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="text-2xl font-bold tracking-tight text-[#17243D]">
                 ₹{item.pricePerDay}
               </span>
-
-              <span className="text-xs text-gray-500">
+              <span className="text-[11px] text-[#89847B]">
                 / day
               </span>
             </div>
 
             {item.originalPrice > item.pricePerDay && (
-              <span className="text-xs text-gray-400 line-through">
+              <span className="mt-1 block text-xs text-[#918879] line-through">
                 ₹{item.originalPrice}
               </span>
             )}
           </div>
 
-          <Link
-            to={`/furniture/${item.$id}`}
-            className="flex items-center gap-1 text-sm font-semibold text-[#A47B2E] hover:text-[#17243D] transition"
-          >
-            View Details
-            <FiArrowUpRight size={17} />
-          </Link>
-        </div>
-
-        {/* Stock */}
-        <div className="mt-3 text-xs text-gray-500">
-          Stock: {item.stock}
+          {/* Stock Indicator */}
+          <div className="mb-1 text-right">
+            <span className="block text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8E8475]">
+              Stock
+            </span>
+            <span className="mt-1 block text-sm font-bold text-[#34465D]">
+              {item.stock} Units
+            </span>
+          </div>
         </div>
 
         {/* Cart Button */}
         {isInCart ? (
           <Link
             to="/cart"
-            className="mt-4 w-full flex items-center justify-center gap-2 bg-[#DDBE70] text-[#17243D] py-3 rounded-xl font-semibold text-sm hover:bg-[#C9A94F] transition-all duration-200"
+            className="group/cart mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#B99B61] bg-[#DDD0B8] py-3.5 text-sm font-bold text-[#243653] transition-colors duration-300 hover:border-[#17243D] hover:bg-[#17243D] hover:text-white"
           >
             <FiShoppingCart size={17} />
             Go to Cart
+            <FiArrowUpRight
+              size={16}
+              className="transition-transform duration-300 group-hover/cart:translate-x-1"
+            />
           </Link>
         ) : (
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={!item.isAvailable || item.stock <= 0}
-            className="mt-4 w-full flex items-center justify-center gap-2 bg-[#17243D] text-[#DDBE70] py-3 rounded-xl font-semibold text-sm hover:bg-[#263957] transition-all duration-200 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+            disabled={!isAvailable}
+            className="group/cart mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[#17243D] bg-[#17243D] py-3.5 text-sm font-bold text-white transition-colors duration-300 hover:border-[#B18C43] hover:bg-[#DDBE70] hover:text-[#17243D] disabled:cursor-not-allowed disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500"
           >
-            <FiShoppingCart size={17} />
-
-            {!item.isAvailable || item.stock <= 0
-              ? "Unavailable"
-              : "Add to Cart"}
+            {isAvailable ? (
+              <>
+                <FiShoppingCart size={17} />
+                Add to Cart
+                <FiArrowUpRight
+                  size={16}
+                  className="transition-transform duration-300 group-hover/cart:translate-x-1"
+                />
+              </>
+            ) : (
+              <>
+                <FiCheck size={17} />
+                Unavailable
+              </>
+            )}
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 };
 
