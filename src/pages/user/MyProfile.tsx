@@ -1,171 +1,231 @@
 
-import { NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
+
 import {
   FiUser,
-  FiShoppingBag,
-  FiShoppingCart,
-  FiCreditCard,
-  FiHeart,
   FiMail,
   FiShield,
+  FiHash,
   FiCalendar,
+  FiCheckCircle,
+  FiAward,
 } from "react-icons/fi";
-import { useAppSelector } from "../../hooks/useRedux";
 
-const menuItems = [
-  { label: "My Profile", path: "/profile", icon: FiUser },
-  { label: "My Orders", path: "/orders", icon: FiShoppingBag },
-  { label: "My Cart", path: "/cart", icon: FiShoppingCart },
-  { label: "Checkout", path: "/checkout", icon: FiCreditCard },
-  { label: "Wishlist", path: "/wishlist", icon: FiHeart },
-];
+import { useAppSelector } from "../../hooks/useRedux";
+import UserAccountSidebar from "../../components/User/account/UserAccountSidebar";
 
 const MyProfile = () => {
   const user = useAppSelector((state) => state.auth.user);
   const isAuthenticate = useAppSelector(
-    (state) => state.auth.isAuthenticate,
+    (state) => state.auth.isAuthenticate
   );
 
   if (!isAuthenticate || !user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFF9FA] px-4">
-        <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-          <FiUser className="mx-auto text-4xl text-[#B08D3B]" />
-          <h2 className="mt-4 text-xl font-bold text-[#17243D]">
+      <main className="flex min-h-screen items-center justify-center bg-[#F6F8FB] px-4">
+        <div className="w-full max-w-md rounded-3xl border border-[#DCE3EE] bg-white p-10 text-center shadow-[0_12px_32px_-10px_rgba(23,36,61,0.1)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#17243D] text-[#DDBE70]">
+            <FiUser size={28} />
+          </div>
+
+          <h2 className="mt-5 text-xl font-bold text-[#17243D]">
             Please Login
           </h2>
+
           <p className="mt-2 text-sm text-slate-500">
-            Login to view your profile details.
+            Login to view and manage your FurniRent profile details.
           </p>
+
+          <Link
+            to="/"
+            className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#17243D] px-6 py-2.5 text-sm font-semibold text-[#DDBE70] transition hover:bg-[#223354]"
+          >
+            Back to Home
+          </Link>
         </div>
       </main>
     );
   }
 
+  const initials = user.name
+    ? user.name
+        .split(" ")
+        .map((n: string) => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+    : null;
+
+  const memberSince = "Active Member";
+
+  const accountStatus = "Active Account";
+
   const profileDetails = [
     {
       label: "Full Name",
       value: user.name,
+      subtext: "Registered display name",
       icon: FiUser,
     },
     {
       label: "Email Address",
       value: user.email,
+      subtext: "Primary contact & login ID",
       icon: FiMail,
     },
     {
       label: "Account Role",
-      value: user.role,
+      value: user.role || "Customer",
+      subtext: "Standard rental privileges",
       icon: FiShield,
+      capitalize: true,
+    },
+    {
+      label: "Member Since",
+      value: memberSince,
+      subtext: "Account registration date",
+      icon: FiCalendar,
+    },
+    {
+      label: "Account Status",
+      value: accountStatus,
+      subtext: "Eligible for flexible rentals",
+      icon: FiCheckCircle,
     },
     {
       label: "User ID",
       value: user.$id,
-      icon: FiCalendar,
+      subtext: "Unique FurniRent reference ID",
+      icon: FiHash,
+      mono: true,
     },
   ];
 
   return (
-    <main className="min-h-screen bg-[#FFF9FA] px-4 py-10 text-[#17243D] sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-[#F6F8FB] px-4 py-10 text-[#17243D] sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-[#B08D3B]">
-            My Account
-          </p>
-          <h1 className="text-3xl font-bold sm:text-4xl">
-            My Profile
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Manage and view your personal account information.
-          </p>
+        {/* Page Header */}
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-[2.2px] text-[#9E7B2F]">
+              My Account
+            </p>
+
+            <h1 className="text-3xl font-bold tracking-tight text-[#17243D] sm:text-4xl">
+              My Profile
+            </h1>
+
+            <p className="mt-1.5 text-sm text-slate-500">
+              View and manage your personal FurniRent account details.
+            </p>
+          </div>
+
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#E5D9B8] bg-[#FAF4E4] px-4 py-2 text-xs font-semibold text-[#17243D]">
+            <FiAward className="text-[#9E7B2F]" size={15} />
+            <span>FurniRent Priority Member</span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
-          <aside className="h-fit rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5E9C9]">
-                <FiUser size={23} />
-              </div>
-              <div className="min-w-0">
-                <h2 className="font-semibold">Your Account</h2>
-                <p className="truncate text-xs text-slate-500">
-                  {user.name}
-                </p>
-              </div>
-            </div>
+        {/* Account Sidebar + Profile Content */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+          <UserAccountSidebar />
 
-            <nav className="space-y-1">
-              {menuItems.map(({ label, path, icon: Icon }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                      isActive
-                        ? "bg-[#17243D] text-white"
-                        : "text-slate-600 hover:bg-[#FFF9FA]"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-          </aside>
+          {/* Profile Content */}
+          <section className="min-w-0 space-y-6">
+            {/* Hero Profile Banner */}
+            <div className="overflow-hidden rounded-3xl border border-[#243656] bg-[#17243D] text-white shadow-[0_14px_34px_-12px_rgba(23,36,61,0.3)]">
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#C8A452] via-[#EED492] to-[#C8A452]" />
 
-          <section className="space-y-6">
-            <div className="overflow-hidden rounded-2xl bg-[#17243D] p-6 text-white shadow-sm sm:p-8">
-              <div className="flex flex-col items-center gap-5 sm:flex-row">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#F5E9C9] text-[#17243D]">
-                  <FiUser size={38} />
+              <div className="flex flex-col items-center gap-5 p-6 sm:flex-row sm:p-8">
+                {/* Monogram Avatar */}
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#223354] text-2xl font-extrabold tracking-wider text-[#DDBE70] ring-2 ring-[#DDBE70]/50">
+                  {initials || <FiUser size={34} />}
                 </div>
 
                 <div className="text-center sm:text-left">
-                  <p className="text-sm text-[#E5C46B]">
+                  <div className="inline-flex items-center gap-2 rounded-md bg-[#DDBE70]/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#E8CE8D]">
                     Welcome to FurniRent
-                  </p>
-                  <h2 className="mt-1 text-2xl font-bold">
+                  </div>
+
+                  <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
                     {user.name}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-300">
+
+                  <p className="mt-0.5 text-sm text-slate-300">
                     {user.email}
                   </p>
-                  <span className="mt-3 inline-block rounded-full bg-white/10 px-4 py-1 text-xs font-semibold capitalize text-[#E5C46B]">
-                    {user.role}
-                  </span>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <span className="rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold capitalize text-[#E8CE8D]">
+                      {user.role || "Member"}
+                    </span>
+
+                    <span className="rounded-lg bg-white/5 px-3 py-1 text-xs text-slate-300">
+                      Joined {memberSince}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-6">
-                <h2 className="text-xl font-bold">
-                  Personal Information
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Your registered account details.
-                </p>
+            {/* Personal Information Grid */}
+            <div className="rounded-3xl border border-[#DCE3EE] bg-white p-6 shadow-sm sm:p-8">
+              <div className="mb-6 flex flex-col justify-between gap-2 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
+                <div>
+                  <h2 className="text-xl font-bold text-[#17243D]">
+                    Personal Information
+                  </h2>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    Your registered FurniRent account credentials and metadata.
+                  </p>
+                </div>
+
+                <span className="w-fit rounded-lg bg-[#EEF2F7] px-3 py-1.5 text-xs font-semibold text-[#17243D]">
+                  Read-Only Details
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                {profileDetails.map(({ label, value, icon: Icon }) => (
-                  <div
-                    key={label}
-                    className="rounded-xl border border-slate-100 bg-[#FFF9FA] p-5"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F5E9C9] text-[#B08D3B]">
-                        <Icon size={19} />
-                      </div>
-                      <p className="text-sm text-slate-500">{label}</p>
-                    </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {profileDetails.map(
+                  ({
+                    label,
+                    value,
+                    subtext,
+                    icon: Icon,
+                    capitalize,
+                    mono,
+                  }) => (
+                    <div
+                      key={label}
+                      className="rounded-2xl border border-[#E3E9F2] bg-[#F8FAFC] p-5 transition-colors hover:border-[#DDBE70]/80 hover:bg-[#FCFBF7]"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#17243D] text-[#DDBE70]">
+                          <Icon size={18} />
+                        </div>
 
-                    <p className="mt-4 break-all font-semibold text-[#17243D]">
-                      {value || "Not available"}
-                    </p>
-                  </div>
-                ))}
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            {label}
+                          </p>
+
+                          <p className="text-[11px] text-slate-400">
+                            {subtext}
+                          </p>
+                        </div>
+                      </div>
+
+                      <p
+                        className={`mt-4 break-all text-base font-bold text-[#17243D] ${
+                          capitalize ? "capitalize" : ""
+                        } ${mono ? "font-mono text-sm" : ""}`}
+                      >
+                        {value || "Not available"}
+                      </p>
+                    </div>
+                  )
+                )}
               </div>
             </div>
           </section>

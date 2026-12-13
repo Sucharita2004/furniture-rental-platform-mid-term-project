@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   FiArrowLeft,
   FiPackage,
@@ -11,10 +11,12 @@ import {
   FiMaximize2,
   FiX,
 } from "react-icons/fi";
+import { toast } from "sonner";
 
 import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
 import { getProductThunk } from "../../../store/slice/user/product.slice";
 import { getAllAdminCategoriesThunk } from "../../../store/slice/admin/category.slice";
+import { addToCart } from "../../../store/slice/cart.slice";
 import { getProductImageUrl } from "../../../services/helper/api-functions/user/product.function";
 
 const RENTAL_PLANS = [
@@ -26,12 +28,14 @@ const RENTAL_PLANS = [
 
 const FurnitureDetails = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const daysLabelRef = useRef<HTMLSpanElement | null>(null);
   const totalAmountRef = useRef<HTMLSpanElement | null>(null);
   const planButtonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const selectedDaysRef = useRef<number>(30);
 
   const { products, isLoading, isError } = useAppSelector(
     (state) => state.product
@@ -39,6 +43,11 @@ const FurnitureDetails = () => {
 
   const categories = useAppSelector(
     (state) => state.category.allCategories
+  );
+
+  const user = useAppSelector((state) => state.auth.user);
+  const isAuthenticate = useAppSelector(
+    (state) => state.auth.isAuthenticate
   );
 
   useEffect(() => {
@@ -65,6 +74,8 @@ const FurnitureDetails = () => {
   const handlePlanSelect = (days: number, activeIndex: number) => {
     if (!furniture) return;
 
+    selectedDaysRef.current = days;
+
     if (daysLabelRef.current) {
       daysLabelRef.current.textContent = `${days} Days`;
     }
@@ -83,6 +94,38 @@ const FurnitureDetails = () => {
         btn.className =
           "rounded-xl py-2 text-xs font-semibold transition bg-[#F8F5EF] text-[#17243D]/75 hover:bg-[#EDE7DC]";
       }
+    });
+  };
+
+  const handleRentFurniture = () => {
+    if (!furniture) return;
+
+    if (!isAuthenticate || !user?.$id) {
+      toast.error("Please login your account to rent this furniture.");
+      return;
+    }
+
+    if (!isRentAvailable) {
+      toast.error("This furniture is currently unavailable.");
+      return;
+    }
+
+    const days = selectedDaysRef.current;
+
+    dispatch(
+      addToCart({
+        userId: user.$id,
+        furniture,
+      })
+    );
+
+    toast.success(`Proceeding to checkout for ${days} days rental!`);
+    navigate("/checkout", {
+      state: {
+        furnitureId: furniture.$id,
+        rentalDays: days,
+        estimatedTotal: furniture.pricePerDay * days,
+      },
     });
   };
 
@@ -145,7 +188,7 @@ const FurnitureDetails = () => {
   return (
     <main className="min-h-screen bg-[#F8F5EF] text-[#17243D]">
       <section className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-        {/* Top Bar with Button-style Back Link */}
+ 
         <div className="mb-8 flex items-center justify-between">
           <Link
             to="/furniture"
@@ -163,9 +206,8 @@ const FurnitureDetails = () => {
           </span>
         </div>
 
-        {/* Clean Two-Column Grid */}
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left: Gallery-Framed Product Image (7 cols) */}
+       
           <div className="lg:sticky lg:top-8 lg:col-span-7">
             <div className="group relative rounded-[2rem] border border-[#DDBE70]/40 bg-[#EFE9DD] p-3 shadow-[0_20px_50px_rgba(23,36,61,0.08)] sm:p-4">
               <div className="relative overflow-hidden rounded-[1.4rem] bg-white">
@@ -181,7 +223,7 @@ const FurnitureDetails = () => {
                   </div>
                 )}
 
-                {/* Top-Left Pill (Readable on both white & dark images) */}
+                {/* Top-Left Pill */}
                 <div className="absolute left-4 top-4 rounded-full border border-[#17243D]/15 bg-[#EAF0FB]/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md">
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#17243D]">
                     {categoryName}
@@ -222,7 +264,7 @@ const FurnitureDetails = () => {
             </div>
           </div>
 
-          {/* Right: Minimal Product Details (5 cols) */}
+        
           <div className="flex flex-col lg:col-span-5">
             {/* Status & Stock Line */}
             <div className="flex items-center gap-3 text-xs font-medium">
@@ -270,7 +312,7 @@ const FurnitureDetails = () => {
               {furniture.description}
             </p>
 
-            {/* Interactive Rental Duration Selector (No useState) */}
+           
             <div className="mt-7 rounded-2xl border border-[#17243D]/10 bg-white p-5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold uppercase tracking-[0.14em] text-[#8B7546]">
@@ -318,8 +360,9 @@ const FurnitureDetails = () => {
             {/* Rent CTA Button */}
             <button
               type="button"
+              onClick={handleRentFurniture}
               disabled={!isRentAvailable}
-              className="group mt-6 flex w-full items-center justify-center gap-2.5 rounded-full bg-[#17243D] px-6 py-4 text-sm font-semibold text-white transition duration-300 hover:bg-[#DDBE70] hover:text-[#17243D] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+              className="group mt-6 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[#17243D] px-6 py-4 text-sm font-semibold text-white transition duration-300 hover:bg-[#DDBE70] hover:text-[#17243D] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
             >
               <FiShoppingBag size={17} />
               <span>
@@ -333,7 +376,7 @@ const FurnitureDetails = () => {
               />
             </button>
 
-            {/* Minimal Service Promises */}
+          
             <div className="mt-6 flex items-center justify-between border-t border-[#17243D]/10 pt-5 text-xs text-[#59675B]">
               <div className="flex items-center gap-1.5">
                 <FiTruck size={15} className="text-[#A98A4D]" />

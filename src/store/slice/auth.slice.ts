@@ -67,6 +67,10 @@ export const loginUserThunk = createAsyncThunk<
     });
   }
 
+  const expiryTime = Date.now() + 24 * 60 * 60 * 1000;
+
+  localStorage.setItem("authExpiresAt", String(expiryTime));
+
   return {
     success: true,
     message: response.message,
@@ -193,12 +197,21 @@ const authSlice = createSlice({
 
         Cookie.remove("user");
         Cookie.remove("role");
+        localStorage.removeItem("authExpiresAt");
       })
 
       .addCase(logoutUserThunk.rejected, (state, action) => {
         state.isLoading = false;
         state.isError =
           action.payload?.message ?? action.error.message ?? "Logout failed";
+        state.isAuthenticate = false;
+        state.user = null;
+        state.role = null;
+        state.logoutDialog = false;
+
+        Cookie.remove("user");
+        Cookie.remove("role");
+        localStorage.removeItem("authExpiresAt");
       });
   },
 });

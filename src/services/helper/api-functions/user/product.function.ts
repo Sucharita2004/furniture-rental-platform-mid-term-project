@@ -48,13 +48,23 @@ export const getProductfns = async () => {
   }
 };
 
+
 export const getProductImageUrl = (imageId: string) => {
   if (!imageId || !bucketId) return "";
 
-  return storage
-    .getFileView({
-      bucketId,
-      fileId: imageId,
-    })
-    .toString();
+  try {
+    return storage
+      .getFileView({
+        bucketId,
+        fileId: imageId,
+      })
+      .toString();
+  } catch (error) {
+    console.error("Furniture image URL error:", error);
+    return "";
+  }
+};
+
+export const getProductImageId = (imageId: string | null | undefined) => {
+  return imageId?.trim() || "";
 };

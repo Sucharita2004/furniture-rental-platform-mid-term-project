@@ -1,16 +1,14 @@
 
-import { Link, NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
+
 import {
-  FiUser,
-  FiShoppingBag,
   FiShoppingCart,
-  FiCreditCard,
-  FiHeart,
   FiTrash2,
   FiMinus,
   FiPlus,
   FiArrowRight,
 } from "react-icons/fi";
+
 import { toast } from "sonner";
 
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
@@ -23,14 +21,7 @@ import {
 import { getProductImageUrl } from "../../services/helper/api-functions/user/product.function";
 
 import type { CartItem } from "../../types/interface/User/Cart.interface";
-
-const menuItems = [
-  { label: "My Profile", path: "/profile", icon: FiUser },
-  { label: "My Orders", path: "/orders", icon: FiShoppingBag },
-  { label: "My Cart", path: "/cart", icon: FiShoppingCart },
-  { label: "Checkout", path: "/checkout", icon: FiCreditCard },
-  { label: "Wishlist", path: "/wishlist", icon: FiHeart },
-];
+import UserAccountSidebar from "../../components/User/account/UserAccountSidebar";
 
 const EMPTY_CART: CartItem[] = [];
 
@@ -104,43 +95,8 @@ const Cart = () => {
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_1fr]">
 
-          {/* Sidebar */}
-          <aside className="h-fit rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5E9C9]">
-                <FiUser size={23} />
-              </div>
-
-              <div>
-                <h2 className="font-semibold">
-                  {user?.name || "Your Account"}
-                </h2>
-
-                <p className="text-xs text-slate-500">
-                  Welcome to FurniRent
-                </p>
-              </div>
-            </div>
-
-            <nav className="space-y-1">
-              {menuItems.map(({ label, path, icon: Icon }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                      isActive
-                        ? "bg-[#17243D] text-white"
-                        : "text-slate-600 hover:bg-[#FFF9FA]"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-          </aside>
+          {/* Reusable Sidebar */}
+          <UserAccountSidebar />
 
           {/* Cart Content */}
           <section className="space-y-5">
@@ -176,14 +132,12 @@ const Cart = () => {
                       key={item.furnitureId}
                       className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5"
                     >
-                      {/* Furniture Image */}
                       <img
                         src={getProductImageUrl(item.image)}
                         alt={item.name}
                         className="h-44 w-full rounded-xl object-cover sm:h-32 sm:w-36"
                       />
 
-                      {/* Furniture Details */}
                       <div className="min-w-0 flex-1">
                         <p className="text-xs text-[#B08D3B]">
                           Furniture
@@ -209,7 +163,6 @@ const Cart = () => {
                       {/* Quantity & Actions */}
                       <div className="flex flex-wrap items-center justify-between gap-4 sm:flex-col sm:items-end">
 
-                        {/* Quantity */}
                         <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-1">
                           <button
                             type="button"
@@ -248,7 +201,6 @@ const Cart = () => {
                           </button>
                         </div>
 
-                        {/* Total Price */}
                         <p className="font-bold">
                           ₹
                           {(
@@ -256,7 +208,6 @@ const Cart = () => {
                           ).toLocaleString("en-IN")}
                         </p>
 
-                        {/* Remove */}
                         <button
                           type="button"
                           onClick={() => removeItem(item.furnitureId)}

@@ -37,33 +37,34 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
 
   const user = useAppSelector((state) => state.auth.user);
   const isAuthenticate = useAppSelector(
-    (state) => state.auth.isAuthenticate,
+    (state) => state.auth.isAuthenticate
   );
 
   const userId = user?.$id;
 
   const cartItems = useAppSelector(
-    (state) => state.cart.cartByUser[userId ?? ""] ?? EMPTY_CART,
+    (state) => state.cart.cartByUser[userId ?? ""] ?? EMPTY_CART
   );
 
   const wishlistItems = useAppSelector(
-    (state) =>
-      state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST,
+    (state) => state.wishlist.wishlistByUser[userId ?? ""] ?? EMPTY_WISHLIST
   );
 
   const isInCart = cartItems.some(
-    (cartItem) => cartItem.furnitureId === item.$id,
+    (cartItem) => cartItem.furnitureId === item.$id
   );
 
   const isInWishlist = wishlistItems.some(
-    (wishlistItem) => wishlistItem.furnitureId === item.$id,
+    (wishlistItem) => wishlistItem.furnitureId === item.$id
   );
 
   const isAvailable = item.isAvailable && item.stock > 0;
 
+  const detailsPath = `/furniture/${item.$id}`;
+
   // Add to Cart
   const handleAddToCart = (
-    event: React.MouseEvent<HTMLButtonElement>,
+    event: React.MouseEvent<HTMLButtonElement>
   ) => {
     event.preventDefault();
     event.stopPropagation();
@@ -79,7 +80,7 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
     }
 
     const existingItem = cartItems.find(
-      (cartItem) => cartItem.furnitureId === item.$id,
+      (cartItem) => cartItem.furnitureId === item.$id
     );
 
     if (existingItem && existingItem.quantity >= item.stock) {
@@ -91,19 +92,19 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
       addToCart({
         userId,
         furniture: item,
-      }),
+      })
     );
 
     toast.success(
       isInCart
         ? "Cart quantity updated successfully!"
-        : "Furniture added to cart successfully!",
+        : "Furniture added to cart successfully!"
     );
   };
 
   // Add or Remove Wishlist
   const handleWishlist = (
-    event: React.MouseEvent<HTMLButtonElement>,
+    event: React.MouseEvent<HTMLButtonElement>
   ) => {
     event.preventDefault();
     event.stopPropagation();
@@ -118,7 +119,7 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
         removeFromWishlist({
           userId,
           furnitureId: item.$id,
-        }),
+        })
       );
 
       toast.success("Removed from wishlist successfully!");
@@ -129,7 +130,7 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
       addToWishlist({
         userId,
         furniture: item,
-      }),
+      })
     );
 
     toast.success("Added to wishlist successfully!");
@@ -142,7 +143,7 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
       <div className="relative m-2.5 overflow-hidden rounded-[21px] bg-[#DED3C1]">
 
         <Link
-          to={`/furniture/${item.$id}`}
+          to={detailsPath}
           className="relative block h-[270px] overflow-hidden sm:h-[290px]"
         >
           {item.image ? (
@@ -157,7 +158,6 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
             </div>
           )}
 
-          {/* Image Bottom Gradient */}
           <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#17243D]/45 to-transparent opacity-70" />
 
           {/* Category */}
@@ -204,10 +204,11 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
       {/* Content */}
       <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
 
-        {/* Product Name */}
+        {/* Product Name and Details Link */}
         <div className="flex items-start justify-between gap-3">
+
           <Link
-            to={`/furniture/${item.$id}`}
+            to={detailsPath}
             className="min-w-0 flex-1"
           >
             <h3 className="truncate text-xl font-semibold tracking-tight text-[#17243D] transition-colors duration-300 group-hover:text-[#A47B2E]">
@@ -215,13 +216,19 @@ const FurnitureCard = ({ item }: FurnitureCardProps) => {
             </h3>
           </Link>
 
-          <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D3C6B0] text-[#A1844D] transition-colors duration-300 group-hover:border-[#DDBE70] group-hover:bg-[#DDBE70] group-hover:text-[#17243D]">
-            <FiArrowUpRight size={15} />
-          </span>
+          {/* FIXED: Clickable Details Arrow */}
+          <Link
+            to={detailsPath}
+            title="View Furniture Details"
+            aria-label={`View details of ${item.name}`}
+            className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D3C6B0] text-[#A1844D] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#17243D] hover:bg-[#17243D] hover:text-white"
+          >
+            <FiArrowUpRight size={17} />
+          </Link>
         </div>
 
         {/* Description */}
-        <Link to={`/furniture/${item.$id}`}>
+        <Link to={detailsPath}>
           <p className="mt-3 min-h-[48px] line-clamp-2 text-[13px] leading-6 text-[#756F65]">
             {item.description}
           </p>

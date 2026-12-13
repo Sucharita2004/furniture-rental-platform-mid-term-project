@@ -1,0 +1,36 @@
+.popular-furniture-slider {
+  width: 100%;
+  overflow: hidden;
+}
+
+.popular-furniture-swiper {
+  width: 100%;
+  overflow: visible;
+}
+
+.popular-furniture-swiper .swiper-wrapper {
+  display: flex;
+  align-items: stretch;
+  transition-timing-function: linear !important;
+}
+
+.popular-furniture-swiper .swiper-slide {
+  width: 280px;
+  height: auto;
+  display: flex;
+}
+
+.popular-furniture-swiper .swiper-slide > div {
+  width: 100%;
+}
+
+/* Prevent hover from interrupting movement */
+.popular-furniture-swiper:hover .swiper-wrapper {
+  transition-timing-function: linear !important;
+}
+
+@media (max-width: 640px) {
+  .popular-furniture-swiper .swiper-slide {
+    width: 240px;
+  }
+}

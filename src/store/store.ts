@@ -22,6 +22,8 @@ import vendorFurnitureReducer from "./slice/vendor/vendorFurniture.slice";
 import productReducer from "./slice/user/product.slice";
 import cartReducer from "./slice/cart.slice";
 import wishlistReducer from "./slice/wishlist.slice";
+import orderReducer from "./slice/user/order.slice";
+import checkoutReducer from "./slice/user/checkout.slice";
 
 const rootReducer = combineReducers({
   global: globalReducer,
@@ -33,6 +35,8 @@ const rootReducer = combineReducers({
   product: productReducer,
   cart: cartReducer,
   wishlist: wishlistReducer,
+  order: orderReducer,
+  checkout: checkoutReducer,
 });
 
 const persistConfig = {

@@ -1,39 +1,71 @@
 
-import { useState, type FormEvent } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import {
-  FiUser,
-  FiShoppingBag,
-  FiShoppingCart,
-  FiCreditCard,
-  FiHeart,
-  FiCheckCircle,
-  FiArrowLeft,
-  FiPackage,
-  FiMapPin,
-} from "react-icons/fi";
+import { FiUser, FiArrowRight, FiShoppingCart } from "react-icons/fi";
 
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
-import {
-  clearCart,
-} from "../../store/slice/cart.slice";
 
-const menuItems = [
-  { label: "My Profile", path: "/profile", icon: FiUser },
-  { label: "My Orders", path: "/orders", icon: FiShoppingBag },
-  { label: "My Cart", path: "/cart", icon: FiShoppingCart },
-  { label: "Checkout", path: "/checkout", icon: FiCreditCard },
-  { label: "Wishlist", path: "/wishlist", icon: FiHeart },
-];
+import { clearCart } from "../../store/slice/cart.slice";
+import { createOrderThunk } from "../../store/slice/user/order.slice";
+
+import {
+  setCheckoutFormData,
+  setRentalDate,
+  setOrderSuccess,
+} from "../../store/slice/user/checkout.slice";
+
+import CheckoutHeader from "../../components/User/Checkout/CheckoutHeader";
+import BookingSuccess from "../../components/User/Checkout/BookingSuccess";
+import DeliveryInformation from "../../components/User/Checkout/DeliveryInformation";
+import RentalSchedule from "../../components/User/Checkout/RentalSchedule";
+import BookingSummary from "../../components/User/Checkout/BookingSummary";
+import UserAccountSidebar from "../../components/User/account/UserAccountSidebar";
 
 const DELIVERY_CHARGE = 200;
+
+const formatLocalDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const getToday = () => formatLocalDate(new Date());
+
+const getTomorrow = () => {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+
+  return formatLocalDate(date);
+};
+
+const calculateDays = (startDate: string, endDate: string) => {
+  if (!startDate || !endDate) return 0;
+
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    end < start
+  ) {
+    return 0;
+  }
+
+  return (
+    Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1
+  );
+};
 
 const Checkout = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const user = useAppSelector((state) => state.auth.user);
+
   const isAuthenticate = useAppSelector(
     (state) => state.auth.isAuthenticate,
   );
@@ -44,43 +76,86 @@ const Checkout = () => {
     (state) => state.cart.cartByUser[userId] ?? [],
   );
 
-  const [paymentMethod, setPaymentMethod] = useState("cod");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  const [orderId, setOrderId] = useState("");
+  const formData = useAppSelector((state) => state.checkout.formData);
+  const rentalDates = useAppSelector((state) => state.checkout.rentalDates);
+  const orderPlaced = useAppSelector((state) => state.checkout.orderPlaced);
 
-  const [formData, setFormData] = useState({
-    fullName: user?.name ?? "",
-    email: user?.email ?? "",
-    phone: "",
-    city: "",
-    address: "",
-    notes: "",
-  });
+  useEffect(() => {
+    if (!user) return;
 
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.pricePerDay * item.quantity,
+    dispatch(
+      setCheckoutFormData({
+        fullName: formData.fullName || user.name || "",
+        email: formData.email || user.email || "",
+      }),
+    );
+  }, [user?.$id, dispatch]);
+
+  useEffect(() => {
+    cartItems.forEach((item) => {
+      if (!rentalDates[item.furnitureId]) {
+        dispatch(
+          setRentalDate({
+            furnitureId: item.furnitureId,
+            field: "startDate",
+            value: getToday(),
+          }),
+        );
+
+        dispatch(
+          setRentalDate({
+            furnitureId: item.furnitureId,
+            field: "endDate",
+            value: getTomorrow(),
+          }),
+        );
+      }
+    });
+  }, [cartItems, rentalDates, dispatch]);
+
+  const rentalItems = useMemo(() => {
+    return cartItems.map((item) => {
+      const dates = rentalDates[item.furnitureId] ?? {
+        startDate: getToday(),
+        endDate: getTomorrow(),
+      };
+
+      const totalDays = calculateDays(
+        dates.startDate,
+        dates.endDate,
+      );
+
+      const subtotal = item.pricePerDay * item.quantity * totalDays;
+
+      return {
+        ...item,
+        rentalStartDate: dates.startDate,
+        rentalEndDate: dates.endDate,
+        totalDays,
+        subtotal,
+      };
+    });
+  }, [cartItems, rentalDates]);
+
+  const subtotal = rentalItems.reduce(
+    (total, item) => total + item.subtotal,
     0,
   );
 
   const totalAmount = subtotal + DELIVERY_CHARGE;
 
-  const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = event.target;
-
-    setFormData((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-  };
+  const hasInvalidDates = rentalItems.some(
+    (item) =>
+      !item.rentalStartDate ||
+      !item.rentalEndDate ||
+      item.totalDays <= 0,
+  );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!isAuthenticate || !userId) {
-      toast.error("Please login before placing an order.");
+      toast.error("Please login before booking.");
       return;
     }
 
@@ -90,74 +165,80 @@ const Checkout = () => {
       return;
     }
 
-    if (paymentMethod === "online") {
-      toast.error("Online payment is not integrated yet. Please select Cash on Delivery.");
+    if (!formData.address.trim()) {
+      toast.error("Please enter your delivery address.");
       return;
     }
 
-    setIsSubmitting(true);
+    if (hasInvalidDates) {
+      toast.error("Please select valid rental dates for every furniture.");
+      return;
+    }
+
+    if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
+      toast.error("Invalid booking amount.");
+      return;
+    }
 
     try {
-      
-const generatedOrderId = `FR-${crypto.randomUUID()}`;
-
-      const orderData = {
-        orderId: generatedOrderId,
+      const bookingPayload = {
         userId,
-        userName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        city: formData.city,
-        address: formData.address,
-        notes: formData.notes,
-        items: cartItems.map((item) => ({
-          furnitureId: item.furnitureId,
-          name: item.name,
-          categoryId: item.categoryId,
-          image: item.image,
-          pricePerDay: item.pricePerDay,
-          quantity: item.quantity,
-          stock: item.stock,
-        })),
-        subtotal,
-        deliveryCharge: DELIVERY_CHARGE,
+        userName: user?.name || formData.fullName,
+        deliveryAddress: formData.address,
         totalAmount,
-        paymentMethod,
-        paymentStatus: "Pending",
-        status: "Pending",
-        createdAt: new Date().toISOString(),
+        paymentMethod: "Not Required",
+
+        items: rentalItems.map((item) => ({
+          furnitureId: item.furnitureId,
+          furnitureName: item.name,
+          furnitureImage: item.image || "",
+          quantity: item.quantity,
+          pricePerDay: item.pricePerDay,
+          rentalStartDate: item.rentalStartDate,
+          rentalEndDate: item.rentalEndDate,
+        })),
       };
 
-  
-      console.log("Order Data:", orderData);
+      const result = await dispatch(
+        createOrderThunk(bookingPayload),
+      ).unwrap();
 
-      setOrderId(generatedOrderId);
-      dispatch(clearCart( userId ));
-      setOrderPlaced(true);
+      dispatch(setOrderSuccess(result.$id));
 
-      toast.success("Order submitted successfully!");
+      dispatch(clearCart(userId));
+
+      toast.success("Your furniture booking was successful!");
     } catch (error) {
-      console.error("Checkout Error:", error);
-      toast.error("Unable to place your order. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+      toast.error(
+        typeof error === "string"
+          ? error
+          : "Unable to complete your booking. Please try again.",
+      );
     }
   };
 
   if (!isAuthenticate || !user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FFF9FA] px-4">
-        <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-          <FiUser className="mx-auto text-4xl text-[#B08D3B]" />
-          <h2 className="mt-4 text-xl font-bold">Please Login</h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Login to continue with checkout.
+      <main className="flex min-h-screen items-center justify-center bg-[#F8F5EF] px-4">
+        <div className="w-full max-w-md rounded-[28px] border border-[#EAE3D7] bg-white p-10 text-center shadow-[0_20px_60px_rgba(23,36,61,0.08)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F4EBD8] text-[#A77F35]">
+            <FiUser size={28} />
+          </div>
+
+          <h2 className="mt-6 text-2xl font-bold text-[#17243D]">
+            Welcome Back
+          </h2>
+
+          <p className="mt-3 text-sm leading-6 text-slate-500">
+            Please sign in to continue your furniture booking.
           </p>
+
           <Link
             to="/"
-            className="mt-6 inline-block rounded-xl bg-[#17243D] px-6 py-3 text-sm font-semibold text-white"
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#17243D] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#293C5B]"
           >
             Back to Home
+            <FiArrowRight />
           </Link>
         </div>
       </main>
@@ -165,360 +246,69 @@ const generatedOrderId = `FR-${crypto.randomUUID()}`;
   }
 
   return (
-    <main className="min-h-screen bg-[#FFF9FA] px-4 py-10 text-[#17243D] sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-[#B08D3B]">
-            My Account
-          </p>
-          <h1 className="text-3xl font-bold sm:text-4xl">Checkout</h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Complete your furniture rental order.
-          </p>
-        </div>
+    <main className="min-h-screen bg-[#F8F5EF] px-4 py-8 text-[#17243D] sm:px-6 lg:px-10 lg:py-12">
+      <div className="mx-auto max-w-[1440px]">
+        <CheckoutHeader />
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_1fr]">
-          {/* Sidebar */}
-          <aside className="h-fit rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-            <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5E9C9]">
-                <FiUser size={23} />
-              </div>
-              <div className="min-w-0">
-                <h2 className="font-semibold">Your Account</h2>
-                <p className="truncate text-xs text-slate-500">
-                  {user.name}
-                </p>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <UserAccountSidebar />
 
-            <nav className="space-y-1">
-              {menuItems.map(({ label, path, icon: Icon }) => (
-                <NavLink
-                  key={path}
-                  to={path}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                      isActive
-                        ? "bg-[#17243D] text-white"
-                        : "text-slate-600 hover:bg-[#FFF9FA]"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-          </aside>
-
-          <section>
+          <section className="min-w-0">
             {orderPlaced ? (
-              <div className="rounded-2xl border border-emerald-100 bg-white px-6 py-16 text-center shadow-sm">
-                <FiCheckCircle
-                  size={58}
-                  className="mx-auto mb-4 text-emerald-600"
-                />
-
-                <h2 className="text-2xl font-bold">
-                  Order Submitted Successfully!
-                </h2>
-
-                <p className="mt-3 text-sm text-slate-500">
-                  Your order reference is:
-                </p>
-
-                <p className="mt-2 font-bold text-[#B08D3B]">
-                  {orderId}
-                </p>
-
-                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
-                  This is currently a frontend confirmation. Your order
-                  has not yet been saved to the Appwrite Orders table.
-                </p>
-
-                <div className="mt-7 flex flex-wrap justify-center gap-3">
-                  <Link
-                    to="/orders"
-                    className="rounded-lg bg-[#17243D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#263957]"
-                  >
-                    View My Orders
-                  </Link>
-
-                  <Link
-                    to="/"
-                    className="rounded-lg border border-slate-200 px-5 py-3 text-sm font-semibold hover:bg-[#FFF9FA]"
-                  >
-                    Continue Shopping
-                  </Link>
-                </div>
-              </div>
+              <BookingSuccess />
             ) : cartItems.length === 0 ? (
-              <div className="rounded-2xl border border-slate-100 bg-white px-6 py-16 text-center shadow-sm">
-                <FiShoppingCart className="mx-auto text-5xl text-slate-300" />
+              <div className="rounded-[28px] border border-[#EAE3D7] bg-white px-6 py-16 text-center shadow-sm">
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#F1EBDD] text-[#A17C37]">
+                  <FiShoppingCart size={32} />
+                </div>
 
-                <h2 className="mt-5 text-xl font-bold">
-                  Your Cart is Empty
+                <h2 className="mt-6 text-2xl font-bold text-[#17243D]">
+                  Nothing to Book Yet
                 </h2>
 
-                <p className="mt-2 text-sm text-slate-500">
-                  Add furniture to your cart before checkout.
+                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">
+                  Your cart is waiting for something beautiful. Explore our
+                  furniture collection to get started.
                 </p>
 
                 <Link
-                  to="/"
-                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#17243D] px-6 py-3 text-sm font-semibold text-white"
+                  to="/furniture"
+                  className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#17243D] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#293C5B]"
                 >
                   Explore Furniture
+                  <FiArrowRight />
                 </Link>
               </div>
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_340px]"
+                className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_350px]"
               >
                 <div className="space-y-6">
-                  {/* Delivery Information */}
-                  <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
-                    <div className="mb-6 flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5E9C9] text-[#B08D3B]">
-                        <FiMapPin size={21} />
-                      </div>
-                      <div>
-                        <h2 className="text-xl font-bold">
-                          Delivery Information
-                        </h2>
-                        <p className="text-sm text-slate-500">
-                          Where should we deliver your furniture?
-                        </p>
-                      </div>
+                  <DeliveryInformation />
+
+                  <RentalSchedule />
+
+                  <div className="flex items-start gap-3 rounded-2xl border border-[#E8E0D0] bg-[#F1EBDD]/60 p-4">
+                    <div className="mt-0.5 shrink-0 text-[#A17C37]">
+                      <FiUser />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      {[
-                        {
-                          name: "fullName",
-                          label: "Full Name",
-                          type: "text",
-                          placeholder: "Enter your full name",
-                        },
-                        {
-                          name: "email",
-                          label: "Email Address",
-                          type: "email",
-                          placeholder: "Enter your email",
-                        },
-                        {
-                          name: "phone",
-                          label: "Phone Number",
-                          type: "tel",
-                          placeholder: "Enter phone number",
-                        },
-                        {
-                          name: "city",
-                          label: "City",
-                          type: "text",
-                          placeholder: "Enter your city",
-                        },
-                      ].map((field) => (
-                        <div key={field.name}>
-                          <label
-                            htmlFor={field.name}
-                            className="mb-2 block text-sm font-medium"
-                          >
-                            {field.label} *
-                          </label>
+                    <div>
+                      <p className="text-sm font-bold text-[#17243D]">
+                        Simple Booking Process
+                      </p>
 
-                          <input
-                            id={field.name}
-                            name={field.name}
-                            type={field.type}
-                            required
-                            value={
-                              formData[field.name as keyof typeof formData]
-                            }
-                            onChange={handleChange}
-                            placeholder={field.placeholder}
-                            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-[#17243D] outline-none focus:border-[#B08D3B]"
-                          />
-                        </div>
-                      ))}
-
-                      <div className="sm:col-span-2">
-                        <label
-                          htmlFor="address"
-                          className="mb-2 block text-sm font-medium"
-                        >
-                          Complete Address *
-                        </label>
-
-                        <textarea
-                          id="address"
-                          name="address"
-                          required
-                          rows={3}
-                          value={formData.address}
-                          onChange={handleChange}
-                          placeholder="House number, street, area, landmark..."
-                          className="w-full resize-y rounded-lg border border-slate-200 px-4 py-3 text-sm text-[#17243D] outline-none focus:border-[#B08D3B]"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2">
-                        <label
-                          htmlFor="notes"
-                          className="mb-2 block text-sm font-medium"
-                        >
-                          Delivery Notes (Optional)
-                        </label>
-
-                        <textarea
-                          id="notes"
-                          name="notes"
-                          rows={2}
-                          value={formData.notes}
-                          onChange={handleChange}
-                          placeholder="Any special delivery instructions?"
-                          className="w-full resize-y rounded-lg border border-slate-200 px-4 py-3 text-sm text-[#17243D] outline-none focus:border-[#B08D3B]"
-                        />
-                      </div>
+                      <p className="mt-1 text-xs leading-5 text-slate-600">
+                        This booking currently does not require online payment.
+                        Your booking details will be saved after successful
+                        confirmation.
+                      </p>
                     </div>
-                  </section>
-
-                  {/* Payment Method */}
-                  <section className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
-                    <h2 className="text-xl font-bold">Payment Method</h2>
-
-                    <div className="mt-5 space-y-3">
-                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-[#B08D3B]">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="cod"
-                          checked={paymentMethod === "cod"}
-                          onChange={(event) =>
-                            setPaymentMethod(event.target.value)
-                          }
-                          className="accent-[#17243D]"
-                        />
-
-                        <span>
-                          <span className="block text-sm font-semibold">
-                            Cash on Delivery
-                          </span>
-                          <span className="mt-1 block text-xs text-slate-500">
-                            Pay when your rental is delivered.
-                          </span>
-                        </span>
-                      </label>
-
-                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-[#B08D3B]">
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          value="online"
-                          checked={paymentMethod === "online"}
-                          onChange={(event) =>
-                            setPaymentMethod(event.target.value)
-                          }
-                          className="accent-[#17243D]"
-                        />
-
-                        <span>
-                          <span className="block text-sm font-semibold">
-                            Online Payment
-                          </span>
-                          <span className="mt-1 block text-xs text-slate-500">
-                            Online payment integration is not available yet.
-                          </span>
-                        </span>
-                      </label>
-                    </div>
-                  </section>
+                  </div>
                 </div>
 
-                {/* Order Summary */}
-                <aside className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7 xl:sticky xl:top-24">
-                  <h2 className="text-xl font-bold">Order Summary</h2>
-
-                  <div className="mt-5 space-y-4">
-                    {cartItems.map((item) => (
-                      <div
-                        key={item.furnitureId}
-                        className="flex items-center gap-3"
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-14 w-14 rounded-lg bg-slate-50 object-cover"
-                        />
-
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold">
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            Qty: {item.quantity}
-                          </p>
-                        </div>
-
-                        <p className="text-sm font-semibold">
-                          ₹
-                          {(
-                            item.pricePerDay * item.quantity
-                          ).toLocaleString("en-IN")}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="my-5 border-t border-slate-100" />
-
-                  <div className="flex justify-between text-sm">
-                    <span className="text-slate-500">Subtotal</span>
-                    <span className="font-semibold">
-                      ₹{subtotal.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex justify-between text-sm">
-                    <span className="text-slate-500">Delivery</span>
-                    <span className="font-semibold">
-                      ₹{DELIVERY_CHARGE.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-
-                  <div className="my-5 border-t border-slate-100" />
-
-                  <div className="flex items-center justify-between text-lg font-bold">
-                    <span>Total</span>
-                    <span>
-                      ₹{totalAmount.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#17243D] px-5 py-3.5 font-semibold text-white transition hover:bg-[#263957] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <FiPackage />
-                    {isSubmitting ? "Processing..." : "Place Order"}
-                  </button>
-
-                  <Link
-                    to="/cart"
-                    className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-slate-500 hover:text-[#17243D]"
-                  >
-                    <FiArrowLeft />
-                    Return to Cart
-                  </Link>
-
-                  <p className="mt-5 text-center text-xs leading-5 text-slate-400">
-                    Online payment is not enabled. Cash on Delivery is
-                    currently available.
-                  </p>
-                </aside>
+                <BookingSummary />
               </form>
             )}
           </section>

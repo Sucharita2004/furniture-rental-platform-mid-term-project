@@ -1,3 +1,4 @@
+
 import { ID, Query } from "appwrite";
 import { storage, tabledb } from "../../../../lib/AppwriteClient";
 
@@ -26,7 +27,6 @@ export const getAdminFurniturefns = async (
       Query.orderDesc("$createdAt"),
     ];
 
-    // Approval Status Filter
     if (approvalStatus && approvalStatus !== "all") {
       queries.push(Query.equal("approvalStatus", approvalStatus));
     }
@@ -70,6 +70,10 @@ export const createAdminFurniturefns = async (payload: {
   try {
     checkConfig();
 
+    if (!(payload.image instanceof File)) {
+      throw new Error("Please select a valid furniture image.");
+    }
+
     const uploadedFile = await storage.createFile({
       bucketId,
       fileId: ID.unique(),
@@ -77,6 +81,12 @@ export const createAdminFurniturefns = async (payload: {
     });
 
     uploadedImageId = uploadedFile.$id;
+
+    if (!uploadedImageId) {
+      throw new Error("Furniture image upload failed.");
+    }
+
+    console.log("Uploaded Furniture Image ID:", uploadedImageId);
 
     const response = await tabledb.createRow({
       databaseId,
@@ -86,9 +96,9 @@ export const createAdminFurniturefns = async (payload: {
         name: payload.name,
         description: payload.description,
         categoryId: payload.categoryId,
-        pricePerDay: payload.pricePerDay,
-        originalPrice: payload.originalPrice,
-        stock: payload.stock,
+        pricePerDay: Number(payload.pricePerDay),
+        originalPrice: Number(payload.originalPrice),
+        stock: Number(payload.stock),
         image: uploadedImageId,
         isAvailable: payload.isAvailable,
         isPublished: payload.isPublished,
@@ -98,7 +108,12 @@ export const createAdminFurniturefns = async (payload: {
       },
     });
 
-    return { success: true, data: response };
+    console.log("Created Furniture Row:", response);
+
+    return {
+      success: true,
+      data: response,
+    };
   } catch (error) {
     if (uploadedImageId) {
       await storage
@@ -138,9 +153,19 @@ export const updateAdminFurniturefns = async (
   try {
     checkConfig();
 
-    let imageId = payload.oldImageId;
+    const existing = await tabledb.getRow({
+      databaseId,
+      tableId: furnitureTableId,
+      rowId,
+    });
 
-    if (payload.image) {
+    const previousImageId = String(
+      existing.image || payload.oldImageId || ""
+    );
+
+    let imageId = previousImageId;
+
+    if (payload.image instanceof File) {
       const uploadedFile = await storage.createFile({
         bucketId,
         fileId: ID.unique(),
@@ -151,6 +176,10 @@ export const updateAdminFurniturefns = async (
       imageId = uploadedImageId;
     }
 
+    if (!imageId) {
+      throw new Error("Furniture image is missing.");
+    }
+
     const response = await tabledb.updateRow({
       databaseId,
       tableId: furnitureTableId,
@@ -159,25 +188,32 @@ export const updateAdminFurniturefns = async (
         name: payload.name,
         description: payload.description,
         categoryId: payload.categoryId,
-        pricePerDay: payload.pricePerDay,
-        originalPrice: payload.originalPrice,
-        stock: payload.stock,
+        pricePerDay: Number(payload.pricePerDay),
+        originalPrice: Number(payload.originalPrice),
+        stock: Number(payload.stock),
         image: imageId,
         isAvailable: payload.isAvailable,
         isPublished: payload.isPublished,
       },
     });
 
-    if (payload.image && payload.oldImageId) {
+    if (uploadedImageId && previousImageId) {
       await storage
         .deleteFile({
           bucketId,
-          fileId: payload.oldImageId,
+          fileId: previousImageId,
         })
-        .catch(() => undefined);
+        .catch((error) => {
+          console.error("Old furniture image deletion failed:", error);
+        });
     }
 
-    return { success: true, data: response };
+    console.log("Updated Furniture Image ID:", imageId);
+
+    return {
+      success: true,
+      data: response,
+    };
   } catch (error) {
     if (uploadedImageId) {
       await storage
@@ -264,10 +300,15 @@ export const deleteAdminFurniturefns = async (
           bucketId,
           fileId: imageId,
         })
-        .catch(() => undefined);
+        .catch((error) => {
+          console.error("Furniture image deletion failed:", error);
+        });
     }
 
-    return { success: true, data: { $id: rowId } };
+    return {
+      success: true,
+      data: { $id: rowId },
+    };
   } catch (error) {
     return {
       success: false,
@@ -292,7 +333,10 @@ export const updateFurnitureStatusfns = async (
       data: { isAvailable },
     });
 
-    return { success: true, data: response };
+    return {
+      success: true,
+      data: response,
+    };
   } catch (error) {
     return {
       success: false,
@@ -306,8 +350,10 @@ export const updateFurnitureStatusfns = async (
 export const getFurnitureImageUrl = (imageId: string) => {
   if (!imageId || !bucketId) return "";
 
-  return storage.getFileView({
-    bucketId,
-    fileId: imageId,
-  });
+  return storage
+    .getFileView({
+      bucketId,
+      fileId: imageId,
+    })
+    .toString();
 };

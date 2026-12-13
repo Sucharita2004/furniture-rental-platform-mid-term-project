@@ -1,7 +1,41 @@
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, MoveUpRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const AboutHero = () => {
+  const videoContainerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (videoContainerRef.current) {
+      observer.observe(videoContainerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+ 
+  useEffect(() => {
+    if (shouldLoadVideo && videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play().catch((err) => {
+        console.log("Video autoplay prevented:", err);
+      });
+    }
+  }, [shouldLoadVideo]);
+
   return (
     <section className="relative min-h-[85vh] overflow-hidden bg-[#17243D]">
       
@@ -64,16 +98,22 @@ const AboutHero = () => {
             </div>
           </div>
 
-          {/* RIGHT */}
-          <div className="relative">
-            <div className="relative rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl">
-              <img
-                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
-                alt="Modern furniture interior"
+          {/* RIGHT VIDEO FRAME */}
+          <div ref={videoContainerRef} className="relative">
+            <div className="relative rounded-[2rem] overflow-hidden border border-white/10 bg-[#263B5B] shadow-2xl">
+              <video
+                ref={videoRef}
+                src={shouldLoadVideo ? "/vedio/vedio2.mp4" : undefined}
+                poster="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=85"
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="none"
                 className="w-full h-[420px] sm:h-[500px] lg:h-[580px] object-cover"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#17243D]/80 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#17243D]/70 via-transparent to-transparent" />
             </div>
 
             {/* Floating Card */}
