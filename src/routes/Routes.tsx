@@ -1,8 +1,15 @@
-import { createBrowserRouter } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Outlet,
+} from "react-router-dom";
+
 // Layouts
 import UserWrapper from "../layouts/Userlayouts/UserWrapper";
 import AdminWrapper from "../layouts/Adminlayouts/AdminWrapper";
 import VendorWrapper from "../layouts/VendorLayouts/VendorWrapper";
+
+// Common Components
+import ScrollToTop from "../components/common/ScrollToTop";
 
 // User Pages
 import Home from "../pages/user/Home/Home";
@@ -26,183 +33,197 @@ import AdminFurniture from "../pages/admin/AdminFurniture";
 import AdminOrders from "../pages/admin/AdminOrders";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminReviews from "../pages/admin/AdminReviews";
+import AdminCategories from "../pages/admin/AdminCategories";
+import AdminPayments from "../pages/admin/AdminPayments";
+import AdminSettings from "../pages/admin/AdminSettings";
 
 // Vendor Pages
 import VendorDashboard from "../pages/vendor/VendorDashboard";
 import VendorBookings from "../pages/vendor/VendorBookings";
 import VendorEarnings from "../pages/vendor/VendorEarnings";
 import VendorProfile from "../pages/vendor/VendorProfile";
-import AuthenticationProtect from "../components/auth/AuthenticationProtect";
-import AdminProtect from "../components/auth/AdminProtect";
-import AdminCategories from "../pages/admin/AdminCategories";
-import AdminPayments from "../pages/admin/AdminPayments";
-import AdminSettings from "../pages/admin/AdminSettings";
-import VendorProtect from "../components/auth/VendorProtect";
 import VendorFurniture from "../pages/vendor/VendorFurniture";
 
+// Auth Protection
+import AuthenticationProtect from "../components/auth/AuthenticationProtect";
+import AdminProtect from "../components/auth/AdminProtect";
+import VendorProtect from "../components/auth/VendorProtect";
 
+// Common Root Layout
+const RootLayout = () => {
+  return (
+    <>
+      <ScrollToTop />
+      <Outlet />
+    </>
+  );
+};
 
 const Routes = createBrowserRouter([
-  //  User Routes
   {
-    path: "/",
-    element: <UserWrapper />,
+    element: <RootLayout />,
     children: [
+      // User Routes
       {
-        index: true,
-        element: <Home />,
-      },
-      {
-        path: "about",
-        element: <About />,
-      },
-      {
-        path: "contact",
-        element: <Contact />,
-      },
-      {
-        path: "furniture",
-        element: <FurnitureList />,
-      },
-      {
-        path: "furniture/:id",
-        element: <FurnitureDetails />,
-      },
-
-      // Protected User Routes
-      {
-        element: <AuthenticationProtect />,
+        path: "/",
+        element: <UserWrapper />,
         children: [
           {
-            path: "profile",
-            element: <MyProfile />,
+            index: true,
+            element: <Home />,
           },
           {
-            path: "orders",
-            element: <MyOrders />,
+            path: "about",
+            element: <About />,
           },
           {
-            path: "orders/:id",
-            element: <OrderDetails />,
+            path: "contact",
+            element: <Contact />,
           },
           {
-            path: "cart",
-            element: <Cart />,
+            path: "furniture",
+            element: <FurnitureList />,
           },
           {
-            path: "checkout",
-            element: <Checkout />,
+            path: "furniture/:id",
+            element: <FurnitureDetails />,
           },
+
+          // Protected User Routes
           {
-            path: "wishlist",
-            element: <Wishlist />,
-          },
-          {
-            path: "reviews",
-            element: <Reviews />,
-          },
-          {
-            path: "addresses",
-            element: <SaveAddresses />,
+            element: <AuthenticationProtect />,
+            children: [
+              {
+                path: "profile",
+                element: <MyProfile />,
+              },
+              {
+                path: "orders",
+                element: <MyOrders />,
+              },
+              {
+                path: "orders/:id",
+                element: <OrderDetails />,
+              },
+              {
+                path: "cart",
+                element: <Cart />,
+              },
+              {
+                path: "checkout",
+                element: <Checkout />,
+              },
+              {
+                path: "wishlist",
+                element: <Wishlist />,
+              },
+              {
+                path: "reviews",
+                element: <Reviews />,
+              },
+              {
+                path: "addresses",
+                element: <SaveAddresses />,
+              },
+            ],
           },
         ],
       },
+
+      // Admin Routes
+      {
+        path: "/admin",
+        element: <AuthenticationProtect />,
+        children: [
+          {
+            element: <AdminProtect />,
+            children: [
+              {
+                element: <AdminWrapper />,
+                children: [
+                  {
+                    index: true,
+                    element: <AdminDashboard />,
+                  },
+                  {
+                    path: "furniture",
+                    element: <AdminFurniture />,
+                  },
+                  {
+                    path: "categories",
+                    element: <AdminCategories />,
+                  },
+                  {
+                    path: "orders",
+                    element: <AdminOrders />,
+                  },
+                  {
+                    path: "users",
+                    element: <AdminUsers />,
+                  },
+                  {
+                    path: "payments",
+                    element: <AdminPayments />,
+                  },
+                  {
+                    path: "reviews",
+                    element: <AdminReviews />,
+                  },
+                  {
+                    path: "settings",
+                    element: <AdminSettings />,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+
+      // Vendor Routes
+      {
+        path: "/vendor",
+        element: <AuthenticationProtect />,
+        children: [
+          {
+            element: <VendorProtect />,
+            children: [
+              {
+                element: <VendorWrapper />,
+                children: [
+                  {
+                    index: true,
+                    element: <VendorDashboard />,
+                  },
+                  {
+                    path: "furniture",
+                    element: <VendorFurniture />,
+                  },
+                  {
+                    path: "bookings",
+                    element: <VendorBookings />,
+                  },
+                  {
+                    path: "earnings",
+                    element: <VendorEarnings />,
+                  },
+                  {
+                    path: "profile",
+                    element: <VendorProfile />,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+
+      // Not Found
+      {
+        path: "*",
+        element: <NotFound />,
+      },
     ],
-  },
-
-  // Admin Routes
- {
-  path: "/admin",
-  element: <AuthenticationProtect />,
-  children: [
-    {
-      element: <AdminProtect />,
-      children: [
-        {
-          element: <AdminWrapper />,
-          children: [
-            {
-              index: true,
-              element: <AdminDashboard />,
-            },
-            {
-              path: "furniture",
-              element: <AdminFurniture />,
-            },
-            {
-              path: "categories",
-              element: <AdminCategories />,
-            },
-            {
-              path: "orders",
-              element: <AdminOrders />,
-            },
-            {
-              path: "users",
-              element: <AdminUsers />,
-            },
-            {
-              path: "payments",
-              element: <AdminPayments />,
-            },
-            {
-              path: "reviews",
-              element: <AdminReviews />,
-            },
-            {
-              path: "settings",
-              element: <AdminSettings />,
-            },
-          ],
-        },
-      ],
-    },
-  ],
-},
-  // Vendor Routes
-  
-{
-  path: "/vendor",
-  element: <AuthenticationProtect />,
-  children: [
-    {
-      element: <VendorProtect />,
-      children: [
-        {
-          element: <VendorWrapper />,
-          children: [
-            {
-              index: true,
-              element: <VendorDashboard />,
-            },
-            {
-              path: "furniture",
-              element: <VendorFurniture />,
-            },
-            {
-              path: "bookings",
-              element: <VendorBookings />,
-            },
-            {
-              path: "earnings",
-              element: <VendorEarnings />,
-            },
-            {
-              path: "profile",
-              element: <VendorProfile />,
-            },
-          ],
-        },
-      ],
-    },
-  ],
-},
-
-
-  // Not Found
-  {
-    path: "*",
-    element: <NotFound />,
   },
 ]);
 

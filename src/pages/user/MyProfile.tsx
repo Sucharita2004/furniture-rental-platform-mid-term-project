@@ -102,7 +102,7 @@ const MyProfile = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-[#F6F8FB] px-4 py-10 text-[#17243D] sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-[#F6F8FB] px-4 py-25 text-[#17243D] sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         {/* Page Header */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

@@ -1,6 +1,6 @@
+export type OrderStatus = "pending" | "active" | "fulfilled" | "cancelled";
 
-export type OrderStatus = "fulfilled";
-export type PaymentStatus = "Pending";
+export type PaymentStatus = "Pending" | "Paid" | "Failed";
 
 export interface OrderItemInput {
   furnitureId: string;
@@ -26,13 +26,18 @@ export interface Order {
   $id: string;
   $createdAt: string;
   $updatedAt: string;
+
   userId: string;
   userName: string;
+
   addressId?: string;
   deliveryAddress: string;
+
   totalAmount: number;
+
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
+
   paymentMethod: string;
   orderDate: string;
 }
@@ -41,14 +46,18 @@ export interface OrderItem {
   $id: string;
   $createdAt: string;
   $updatedAt: string;
+
   orderId: string;
   furnitureId: string;
   furnitureName: string;
   furnitureImage?: string;
+
   quantity: number;
   pricePerDay: number;
+
   rentalStartDate: string;
   rentalEndDate: string;
+
   totalDays: number;
   subtotal: number;
 }
@@ -74,4 +83,12 @@ export interface OrderState {
   isSubmitting: boolean;
   isError: string | null;
   total: number;
+
+  searchTerm: string;
+  activeStatus: string;
+  detailsOpen: boolean;
+  page: number;
+  rowsPerPage: number;
+
+  createRowOpen: boolean;
 }

@@ -1,4 +1,3 @@
-
 import {
   FiDownload,
   FiArrowDownLeft,
@@ -43,7 +42,7 @@ const VendorEarnings = () => {
   ];
 
   return (
-    <div className="space-y-7">
+    <div className="w-full min-w-0 space-y-6 pb-6 sm:space-y-7">
       <VendorPageHeader
         eyebrow="FINANCIAL OVERVIEW"
         title="Your earnings"
@@ -52,30 +51,30 @@ const VendorEarnings = () => {
       />
 
       {/* Earning Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {summary.map((item, index) => {
           const Icon = item.icon;
 
           return (
             <div
               key={item.title}
-              className="group relative overflow-hidden rounded-[22px] border border-[#ECEBE5] bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+              className="group relative min-w-0 overflow-hidden rounded-[22px] border border-[#ECEBE5] bg-white p-5 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6"
             >
               <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#F8F5EC] transition duration-500 group-hover:scale-150" />
 
-              <div className="relative z-10 flex items-center justify-between">
-                <div>
+              <div className="relative z-10 flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#929AAA]">
                     {item.title}
                   </p>
 
-                  <h3 className="mt-4 text-2xl font-extrabold text-[#17243D]">
+                  <h3 className="mt-4 break-words text-2xl font-extrabold text-[#17243D] sm:text-2xl">
                     {item.value}
                   </h3>
                 </div>
 
                 <div
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl transition duration-300 group-hover:rotate-6"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition duration-300 group-hover:rotate-6 sm:h-12 sm:w-12"
                   style={{
                     color: item.color,
                     backgroundColor: item.bg,
@@ -85,8 +84,10 @@ const VendorEarnings = () => {
                 </div>
               </div>
 
-              <div className="relative z-10 mt-5 flex items-center justify-between">
-                <p className="text-[10px] text-[#929AAA]">{item.note}</p>
+              <div className="relative z-10 mt-5 flex items-center justify-between gap-2">
+                <p className="text-[10px] text-[#929AAA]">
+                  {item.note}
+                </p>
 
                 <span className="text-[10px] font-bold text-[#B58B39]">
                   0{index + 1}
@@ -98,39 +99,39 @@ const VendorEarnings = () => {
       </div>
 
       {/* Revenue Chart */}
-      <VendorEarningChart />
+      <div className="w-full min-w-0 overflow-hidden">
+        <VendorEarningChart />
+      </div>
 
       {/* Transaction History */}
-      <div className="overflow-hidden rounded-[24px] border border-[#ECEBE5] bg-white shadow-[0_5px_25px_rgba(23,36,61,0.025)]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F0EFEA] px-5 py-5 sm:px-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF5DF] text-[#B58B39]">
-                <FiCalendar size={19} />
-              </div>
+      <div className="w-full min-w-0 overflow-hidden rounded-[24px] border border-[#ECEBE5] bg-white shadow-[0_5px_25px_rgba(23,36,61,0.025)]">
+        <div className="flex flex-col gap-4 border-b border-[#F0EFEA] px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF5DF] text-[#B58B39]">
+              <FiCalendar size={19} />
+            </div>
 
-              <div>
-                <h3 className="text-base font-extrabold text-[#17243D]">
-                  Transaction History
-                </h3>
+            <div className="min-w-0">
+              <h3 className="text-base font-extrabold text-[#17243D]">
+                Transaction History
+              </h3>
 
-                <p className="mt-1 text-[10px] text-[#929AAA]">
-                  Your recent rental payments
-                </p>
-              </div>
+              <p className="mt-1 text-[10px] text-[#929AAA]">
+                Your recent rental payments
+              </p>
             </div>
           </div>
 
           <button
             type="button"
-            className="flex items-center gap-2 rounded-xl border border-[#ECEBE5] px-4 py-2.5 text-[10px] font-bold text-[#526078] transition hover:border-[#DDBE70] hover:bg-[#FFF9EA] hover:text-[#17243D]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#ECEBE5] px-4 py-2.5 text-[10px] font-bold text-[#526078] transition hover:border-[#DDBE70] hover:bg-[#FFF9EA] hover:text-[#17243D] sm:w-fit"
           >
             <FiDownload size={14} />
             Export Report
           </button>
         </div>
 
-        {/* Transaction Header */}
+        {/* Desktop Transaction Header */}
         <div className="hidden grid-cols-[1fr_1.5fr_1fr_1fr_1fr] gap-4 bg-[#FAFAF7] px-6 py-4 lg:grid">
           {["DATE", "DESCRIPTION", "BOOKING ID", "AMOUNT", "STATUS"].map(
             (heading) => (
@@ -149,37 +150,37 @@ const VendorEarnings = () => {
           {vendorEarnings.map((item) => (
             <div
               key={item.id}
-              className="grid gap-4 px-5 py-5 transition hover:bg-[#FCFBF7] sm:px-6 lg:grid-cols-[1fr_1.5fr_1fr_1fr_1fr] lg:items-center"
+              className="grid min-w-0 grid-cols-1 gap-3 px-4 py-5 transition hover:bg-[#FCFBF7] sm:px-6 lg:grid-cols-[1fr_1.5fr_1fr_1fr_1fr] lg:items-center lg:gap-4"
             >
               {/* Date */}
-              <div>
+              <div className="min-w-0">
                 <p className="mb-1 text-[9px] font-bold tracking-wider text-[#A0A7B2] lg:hidden">
                   DATE
                 </p>
 
-                <p className="text-xs font-semibold text-[#68748A]">
+                <p className="break-words text-xs font-semibold text-[#68748A]">
                   {item.date}
                 </p>
               </div>
 
               {/* Description */}
-              <div>
+              <div className="min-w-0">
                 <p className="mb-1 text-[9px] font-bold tracking-wider text-[#A0A7B2] lg:hidden">
                   DESCRIPTION
                 </p>
 
-                <p className="text-xs font-bold text-[#27354C]">
+                <p className="break-words text-xs font-bold text-[#27354C]">
                   {item.description}
                 </p>
               </div>
 
               {/* Booking ID */}
-              <div>
+              <div className="min-w-0">
                 <p className="mb-1 text-[9px] font-bold tracking-wider text-[#A0A7B2] lg:hidden">
                   BOOKING ID
                 </p>
 
-                <span className="inline-flex rounded-lg bg-[#FFF8E9] px-2.5 py-1.5 text-[10px] font-extrabold text-[#B58B39]">
+                <span className="inline-flex max-w-full break-all rounded-lg bg-[#FFF8E9] px-2.5 py-1.5 text-[10px] font-extrabold text-[#B58B39]">
                   {item.bookingId}
                 </span>
               </div>
@@ -196,7 +197,7 @@ const VendorEarnings = () => {
               </div>
 
               {/* Status */}
-              <div className="flex items-center justify-between lg:justify-start">
+              <div className="flex items-center justify-between gap-3 lg:justify-start">
                 <div>
                   <p className="mb-2 text-[9px] font-bold tracking-wider text-[#A0A7B2] lg:hidden">
                     STATUS
@@ -207,7 +208,7 @@ const VendorEarnings = () => {
 
                 <FiArrowUpRight
                   size={16}
-                  className="text-[#B8BEC8] lg:hidden"
+                  className="shrink-0 text-[#B8BEC8] lg:hidden"
                 />
               </div>
             </div>
@@ -215,7 +216,7 @@ const VendorEarnings = () => {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F0EFEA] bg-[#FAFAF7] px-5 py-4 sm:px-6">
+        <div className="flex flex-col gap-2 border-t border-[#F0EFEA] bg-[#FAFAF7] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-[10px] text-[#929AAA]">
             Showing{" "}
             <span className="font-bold text-[#17243D]">

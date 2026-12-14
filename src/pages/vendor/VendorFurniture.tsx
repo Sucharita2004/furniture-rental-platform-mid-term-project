@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 
 import {
@@ -66,7 +65,9 @@ const VendorFurniture = () => {
       sx={{
         width: "100%",
         minWidth: 0,
-        pb: 4,
+        maxWidth: "100%",
+        pb: { xs: 2, sm: 4 },
+        overflow: "hidden",
       }}
     >
       <VendorPageHeader
@@ -79,13 +80,13 @@ const VendorFurniture = () => {
       {/* Overview */}
       <Box
         sx={{
-          mt: 3.5,
+          mt: { xs: 2.5, sm: 3.5 },
           display: "grid",
           gridTemplateColumns: {
             xs: "1fr",
             sm: "repeat(2, minmax(0, 1fr))",
           },
-          gap: 2,
+          gap: { xs: 1.5, sm: 2 },
         }}
       >
         {/* Total Furniture */}
@@ -95,8 +96,9 @@ const VendorFurniture = () => {
             overflow: "hidden",
             display: "flex",
             alignItems: "center",
-            gap: 2,
-            p: 2.5,
+            gap: { xs: 1.5, sm: 2 },
+            p: { xs: 2, sm: 2.5 },
+            minWidth: 0,
             borderRadius: 3,
             background:
               "linear-gradient(115deg, #17243D 0%, #263B5E 100%)",
@@ -116,8 +118,8 @@ const VendorFurniture = () => {
         >
           <Box
             sx={{
-              width: 48,
-              height: 48,
+              width: { xs: 42, sm: 48 },
+              height: { xs: 42, sm: 48 },
               display: "grid",
               placeItems: "center",
               borderRadius: 2.5,
@@ -129,7 +131,7 @@ const VendorFurniture = () => {
             <FiPackage size={22} />
           </Box>
 
-          <Box sx={{ position: "relative", zIndex: 1 }}>
+          <Box sx={{ position: "relative", zIndex: 1, minWidth: 0 }}>
             <Typography
               fontSize={11}
               fontWeight={800}
@@ -140,11 +142,18 @@ const VendorFurniture = () => {
               Catalogue records
             </Typography>
 
-            <Typography fontSize={25} fontWeight={800} mt={0.3}>
+            <Typography
+              fontSize={{ xs: 23, sm: 25 }}
+              fontWeight={800}
+              mt={0.3}
+            >
               {total}
             </Typography>
 
-            <Typography fontSize={12} color="rgba(255,255,255,0.68)">
+            <Typography
+              fontSize={12}
+              color="rgba(255,255,255,0.68)"
+            >
               Total furniture in your collection
             </Typography>
           </Box>
@@ -155,8 +164,9 @@ const VendorFurniture = () => {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 2,
-            p: 2.5,
+            gap: { xs: 1.5, sm: 2 },
+            p: { xs: 2, sm: 2.5 },
+            minWidth: 0,
             borderRadius: 3,
             backgroundColor: "#F7F1E5",
             border: "1px solid #E8DCC3",
@@ -165,8 +175,8 @@ const VendorFurniture = () => {
         >
           <Box
             sx={{
-              width: 48,
-              height: 48,
+              width: { xs: 42, sm: 48 },
+              height: { xs: 42, sm: 48 },
               display: "grid",
               placeItems: "center",
               borderRadius: 2.5,
@@ -178,7 +188,7 @@ const VendorFurniture = () => {
             <FiLayers size={22} />
           </Box>
 
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               fontSize={11}
               fontWeight={800}
@@ -190,7 +200,7 @@ const VendorFurniture = () => {
             </Typography>
 
             <Typography
-              fontSize={25}
+              fontSize={{ xs: 23, sm: 25 }}
               fontWeight={800}
               color="#17243D"
               mt={0.3}
@@ -208,9 +218,10 @@ const VendorFurniture = () => {
       {/* Search and Filters */}
       <Box
         sx={{
-          mt: 3,
+          mt: { xs: 2.5, sm: 3 },
           mb: 2,
-          p: { xs: 2, sm: 2.5 },
+          p: { xs: 1.75, sm: 2.5 },
+          minWidth: 0,
           borderRadius: 2.5,
           backgroundColor: "#F8F5EE",
           border: "1px solid #E8DFC9",
@@ -227,11 +238,15 @@ const VendorFurniture = () => {
             mb: 2,
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Box display="flex" alignItems="center" gap={1}>
               <FiSliders color="#B18C43" size={17} />
 
-              <Typography fontSize={15} fontWeight={800} color="#17243D">
+              <Typography
+                fontSize={15}
+                fontWeight={800}
+                color="#17243D"
+              >
                 Catalogue filters
               </Typography>
             </Box>
@@ -251,6 +266,7 @@ const VendorFurniture = () => {
               borderRadius: 5,
               backgroundColor: "#EDE1C7",
               border: "1px solid #E3D5B8",
+              whiteSpace: "nowrap",
             }}
           >
             {total} RECORDS
@@ -261,10 +277,11 @@ const VendorFurniture = () => {
           sx={{
             display: "grid",
             gridTemplateColumns: {
-              xs: "1fr",
+              xs: "minmax(0, 1fr)",
               sm: "minmax(0, 1fr) 210px",
             },
             gap: 1.5,
+            width: "100%",
           }}
         >
           <TextField
@@ -283,6 +300,7 @@ const VendorFurniture = () => {
               ),
             }}
             sx={{
+              minWidth: 0,
               "& .MuiOutlinedInput-root": {
                 borderRadius: 2,
                 backgroundColor: "#FFFFFF",
@@ -313,6 +331,7 @@ const VendorFurniture = () => {
               dispatch(setVendorFurnitureAvailability(event.target.value))
             }
             sx={{
+              minWidth: 0,
               "& .MuiOutlinedInput-root": {
                 borderRadius: 2,
                 backgroundColor: "#FFFFFF",
@@ -344,6 +363,8 @@ const VendorFurniture = () => {
       {/* Furniture Inventory */}
       <Box
         sx={{
+          width: "100%",
+          minWidth: 0,
           borderRadius: 2.5,
           overflow: "hidden",
           backgroundColor: "#F5F0E5",
@@ -354,18 +375,18 @@ const VendorFurniture = () => {
         {/* Inventory Heading */}
         <Box
           sx={{
-            px: { xs: 2, sm: 2.5 },
+            px: { xs: 1.75, sm: 2.5 },
             py: 2,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            gap: 1,
+            gap: 1.5,
             background:
               "linear-gradient(110deg, #17243D 0%, #263B5E 100%)",
             borderBottom: "1px solid #B18C43",
           }}
         >
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               fontSize={15}
               fontWeight={800}
@@ -387,6 +408,7 @@ const VendorFurniture = () => {
             sx={{
               px: 1.3,
               py: 0.7,
+              flexShrink: 0,
               borderRadius: 1.5,
               backgroundColor: "rgba(221,190,112,0.16)",
               color: "#E5C46B",

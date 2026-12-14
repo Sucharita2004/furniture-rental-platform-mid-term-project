@@ -83,7 +83,7 @@ const fieldSx = {
 };
 
 const sectionTitleSx = {
-  fontSize: 13,
+  fontSize: { xs: 12, sm: 13 },
   fontWeight: 850,
   color: "#17243D",
 };
@@ -106,7 +106,6 @@ const VendorFurnitureDialog = () => {
     (state) => state.category.allCategories,
   );
 
-  // State is only used for a newly selected image.
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageName, setImageName] = useState("");
 
@@ -129,7 +128,6 @@ const VendorFurnitureDialog = () => {
     },
   });
 
-  // Derive the existing Appwrite image without setting state in an effect.
   const existingImagePreview =
     isEditMode && selectedFurniture?.image
       ? String(
@@ -137,14 +135,12 @@ const VendorFurnitureDialog = () => {
         )
       : null;
 
-  // Newly selected image gets priority over the existing image.
   const finalImagePreview = imagePreview || existingImagePreview;
 
   const finalImageName =
     imageName ||
     (existingImagePreview ? "Current furniture image" : "");
 
-  // Reset form values when the dialog opens or selected furniture changes.
   useEffect(() => {
     if (!isDialogOpen) return;
 
@@ -173,7 +169,6 @@ const VendorFurnitureDialog = () => {
     }
   }, [isDialogOpen, isEditMode, selectedFurniture, reset]);
 
-  // Revoke temporary preview URLs when they are replaced or unmounted.
   useEffect(() => {
     return () => {
       if (imagePreview?.startsWith("blob:")) {
@@ -295,9 +290,9 @@ const VendorFurnitureDialog = () => {
       scroll="paper"
       PaperProps={{
         sx: {
-          width: "100%",
-          maxWidth: 850,
-          maxHeight: "90vh",
+          width: { xs: "calc(100% - 16px)", sm: "100%" },
+          maxWidth: { xs: "100%", sm: 650, md: 850 },
+          maxHeight: { xs: "calc(100% - 16px)", sm: "90vh" },
           height: "auto",
           m: { xs: 1, sm: 2 },
           borderRadius: { xs: 2.5, sm: 3.5 },
@@ -309,7 +304,6 @@ const VendorFurnitureDialog = () => {
         },
       }}
     >
-      {/* Dialog Header */}
       <DialogTitle
         sx={{
           p: 0,
@@ -324,21 +318,21 @@ const VendorFurnitureDialog = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            gap: 2,
-            px: { xs: 2, sm: 3.5 },
-            py: { xs: 2, sm: 2.7 },
+            gap: 1,
+            px: { xs: 1.5, sm: 3.5 },
+            py: { xs: 1.7, sm: 2.7 },
           }}
         >
           <Box
             display="flex"
             alignItems="center"
-            gap={{ xs: 1.2, sm: 1.8 }}
+            gap={{ xs: 1, sm: 1.8 }}
             minWidth={0}
           >
             <Box
               sx={{
-                width: 46,
-                height: 46,
+                width: { xs: 38, sm: 46 },
+                height: { xs: 38, sm: 46 },
                 display: "grid",
                 placeItems: "center",
                 borderRadius: 2,
@@ -348,14 +342,14 @@ const VendorFurnitureDialog = () => {
                 flexShrink: 0,
               }}
             >
-              <FiPackage size={22} />
+              <FiPackage size={20} />
             </Box>
 
             <Box minWidth={0}>
               <Typography
-                fontSize={10}
+                fontSize={{ xs: 8, sm: 10 }}
                 fontWeight={800}
-                letterSpacing={1.7}
+                letterSpacing={{ xs: 1, sm: 1.7 }}
                 color="#DDBE70"
               >
                 FURNIRENT COLLECTION
@@ -363,17 +357,18 @@ const VendorFurnitureDialog = () => {
 
               <Typography
                 sx={{
-                  fontSize: { xs: 17, sm: 21 },
+                  fontSize: { xs: 15, sm: 21 },
                   fontWeight: 850,
                   mt: 0.4,
                   color: "#FFFFFF",
+                  lineHeight: 1.3,
                 }}
               >
                 {isEditMode ? "Edit Furniture" : "Add New Furniture"}
               </Typography>
 
               <Typography
-                fontSize={11}
+                fontSize={{ xs: 9, sm: 11 }}
                 color="rgba(255,255,255,0.65)"
                 mt={0.3}
               >
@@ -388,8 +383,8 @@ const VendorFurnitureDialog = () => {
             onClick={handleClose}
             sx={{
               color: "#FFFFFF",
-              width: 36,
-              height: 36,
+              width: { xs: 32, sm: 36 },
+              height: { xs: 32, sm: 36 },
               flexShrink: 0,
               backgroundColor: "rgba(255,255,255,0.09)",
               "&:hover": {
@@ -410,7 +405,6 @@ const VendorFurnitureDialog = () => {
         />
       </DialogTitle>
 
-      {/* Form */}
       <Box
         component="form"
         onSubmit={handleSubmit(onSubmit)}
@@ -424,7 +418,7 @@ const VendorFurnitureDialog = () => {
       >
         <DialogContent
           sx={{
-            p: { xs: 2, sm: 3.5 },
+            p: { xs: 1.5, sm: 3.5 },
             backgroundColor: "#FBFBF9",
             flex: "1 1 auto",
             minHeight: 0,
@@ -432,7 +426,7 @@ const VendorFurnitureDialog = () => {
             overflowX: "hidden",
             overscrollBehavior: "contain",
             "&::-webkit-scrollbar": {
-              width: 6,
+              width: 5,
             },
             "&::-webkit-scrollbar-track": {
               backgroundColor: "#F1F0EC",
@@ -443,7 +437,7 @@ const VendorFurnitureDialog = () => {
             },
           }}
         >
-          <Box display="flex" flexDirection="column" gap={3}>
+          <Box display="flex" flexDirection="column" gap={{ xs: 2, sm: 3 }}>
             {/* Basic Information */}
             <Box>
               <Box display="flex" alignItems="center" gap={1} mb={2}>
@@ -479,10 +473,10 @@ const VendorFurnitureDialog = () => {
                     xs: "1fr",
                     sm: "repeat(2, minmax(0, 1fr))",
                   },
-                  gap: 2,
+                  gap: { xs: 1.5, sm: 2 },
                 }}
               >
-                <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
+                <Box sx={{ gridColumn: { sm: "1 / -1" }, minWidth: 0 }}>
                   <DynamicInput
                     label="Furniture Name"
                     type="text"
@@ -495,7 +489,7 @@ const VendorFurnitureDialog = () => {
                   />
                 </Box>
 
-                <Box>
+                <Box minWidth={0}>
                   <Typography
                     fontSize={12}
                     fontWeight={750}
@@ -553,7 +547,7 @@ const VendorFurnitureDialog = () => {
                   />
                 </Box>
 
-                <Box>
+                <Box minWidth={0}>
                   <Typography
                     fontSize={12}
                     fontWeight={750}
@@ -582,7 +576,7 @@ const VendorFurnitureDialog = () => {
                   />
                 </Box>
 
-                <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
+                <Box sx={{ gridColumn: { sm: "1 / -1" }, minWidth: 0 }}>
                   <DynamicInput
                     label="Description"
                     type="text"
@@ -634,7 +628,7 @@ const VendorFurnitureDialog = () => {
                     xs: "1fr",
                     sm: "repeat(2, minmax(0, 1fr))",
                   },
-                  gap: 2,
+                  gap: { xs: 1.5, sm: 2 },
                 }}
               >
                 <DynamicInput
@@ -704,7 +698,7 @@ const VendorFurnitureDialog = () => {
               <Box
                 sx={{
                   position: "relative",
-                  p: { xs: 2, sm: 2.5 },
+                  p: { xs: 1.5, sm: 2.5 },
                   borderRadius: 2.5,
                   border: "1.5px dashed #D8C79F",
                   backgroundColor: "#FFFEFB",
@@ -759,8 +753,8 @@ const VendorFurnitureDialog = () => {
                         alt="Furniture preview"
                         sx={{
                           width: "100%",
-                          maxWidth: 300,
-                          height: 180,
+                          maxWidth: { xs: 240, sm: 300 },
+                          height: { xs: 140, sm: 180 },
                           objectFit: "contain",
                           borderRadius: 2,
                           backgroundColor: "#F5F3EE",
@@ -887,10 +881,9 @@ const VendorFurnitureDialog = () => {
                   gap: 2,
                 }}
               >
-                {/* Availability */}
                 <Box
                   sx={{
-                    p: 2,
+                    p: { xs: 1.5, sm: 2 },
                     borderRadius: 2.5,
                     border: "1px solid #EAE7DE",
                     backgroundColor: "#FFFFFF",
@@ -929,10 +922,9 @@ const VendorFurnitureDialog = () => {
                   />
                 </Box>
 
-                {/* Publish Status */}
                 <Box
                   sx={{
-                    p: 2,
+                    p: { xs: 1.5, sm: 2 },
                     borderRadius: 2.5,
                     border: "1px solid #EAE7DE",
                     backgroundColor: "#FFFFFF",
@@ -975,28 +967,31 @@ const VendorFurnitureDialog = () => {
           </Box>
         </DialogContent>
 
-        {/* Fixed Footer */}
         <DialogActions
           sx={{
-            px: { xs: 2, sm: 3.5 },
-            py: 2,
-            gap: 1.2,
+            px: { xs: 1.5, sm: 3.5 },
+            py: { xs: 1.3, sm: 2 },
+            gap: { xs: 1, sm: 1.2 },
             flexShrink: 0,
             borderTop: "1px solid #EEECE5",
             backgroundColor: "#FFFFFF",
+            "& > button": {
+              flex: { xs: 1, sm: "initial" },
+              minWidth: 0,
+            },
           }}
         >
           <Button
             onClick={handleClose}
             variant="outlined"
             sx={{
-              px: 2.5,
+              px: { xs: 1.5, sm: 2.5 },
               py: 1.1,
               borderRadius: 2,
               color: "#596579",
               borderColor: "#DCDDDC",
               textTransform: "none",
-              fontSize: 12,
+              fontSize: { xs: 11, sm: 12 },
               fontWeight: 750,
               "&:hover": {
                 borderColor: "#A8ADB5",
@@ -1013,13 +1008,13 @@ const VendorFurnitureDialog = () => {
             disabled={isSubmitting}
             startIcon={isEditMode ? <FiCheckCircle /> : <FiPlus />}
             sx={{
-              px: 2.5,
+              px: { xs: 1.5, sm: 2.5 },
               py: 1.1,
               borderRadius: 2,
               color: "#17243D",
               backgroundColor: "#DDBE70",
               textTransform: "none",
-              fontSize: 12,
+              fontSize: { xs: 11, sm: 12 },
               fontWeight: 850,
               boxShadow: "none",
               "&:hover": {

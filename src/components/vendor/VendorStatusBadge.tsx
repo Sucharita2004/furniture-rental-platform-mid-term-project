@@ -1,4 +1,3 @@
-
 type Status =
   | "Active"
   | "Confirmed"
@@ -25,9 +24,9 @@ const styles: Record<Status, string> = {
 const VendorStatusBadge = ({ status }: { status: Status }) => {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] font-bold ${styles[status]}`}
+      className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[9px] font-bold sm:px-3 sm:text-[10px] ${styles[status]}`}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {status}
     </span>
   );

@@ -334,19 +334,22 @@ export const getUserOrdersfns = async (
 };
 
 // Get All Orders
+
 export const getAllOrdersfns = async ({
   page,
   limit,
 }: {
   page: number;
   limit: number;
-}) => {
+}): Promise<{
+  rows: OrderWithItems[];
+  total: number;
+}> => {
   checkOrderConfig();
 
   const response = await tabledb.listRows({
     databaseId,
     tableId: ordersTableId,
-
     queries: [
       Query.orderDesc("orderDate"),
       Query.limit(limit),
@@ -354,8 +357,22 @@ export const getAllOrdersfns = async ({
     ],
   });
 
+  const orders = response.rows as unknown as Order[];
+
+  const ordersWithItems: OrderWithItems[] = await Promise.all(
+    orders.map(async (order) => {
+      const itemResponse = await getOrderItemsfns(order.$id);
+
+      return {
+        ...order,
+        items: itemResponse.rows,
+      };
+    }),
+  );
+
   return {
-    rows: response.rows as unknown as Order[],
+    rows: ordersWithItems,
     total: response.total,
   };
 };
+

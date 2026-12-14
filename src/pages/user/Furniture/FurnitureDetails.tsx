@@ -187,7 +187,7 @@ const FurnitureDetails = () => {
 
   return (
     <main className="min-h-screen bg-[#F8F5EF] text-[#17243D]">
-      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
+      <section className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-25">
  
         <div className="mb-8 flex items-center justify-between">
           <Link

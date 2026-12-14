@@ -77,7 +77,7 @@ const Wishlist = () => {
   return (
     <div className="min-h-screen bg-[#FFF9FA]">
       {/* Banner */}
-      <section className="relative overflow-hidden bg-[#435B7A]">
+      <section className="relative overflow-hidden bg-[#435B7A] py-10">
         <div className="absolute -top-32 -right-20 w-96 h-96 rounded-full bg-[#DDBE70]/15 blur-3xl" />
         <div className="absolute -bottom-40 left-10 w-80 h-80 rounded-full bg-[#3D5C88]/40 blur-3xl" />
 

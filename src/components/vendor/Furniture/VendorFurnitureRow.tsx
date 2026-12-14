@@ -76,8 +76,9 @@ const VendorFurnitureRow = ({
 
         "& td": {
           borderBottom: "1px solid #EEECE6",
-          py: 1.8,
-          px: 1.8,
+          py: { xs: 1.2, sm: 1.8 },
+          px: { xs: 1, sm: 1.8 },
+          verticalAlign: "middle",
         },
 
         "&:hover": {
@@ -86,11 +87,11 @@ const VendorFurnitureRow = ({
       }}
     >
       {/* Image */}
-      <TableCell sx={{ width: 100 }}>
+      <TableCell sx={{ width: 90 }}>
         <Box
           sx={{
-            width: 68,
-            height: 64,
+            width: { xs: 54, sm: 68 },
+            height: { xs: 52, sm: 64 },
             p: 0.4,
             borderRadius: "10px",
             backgroundColor: "#F3F0E8",
@@ -119,20 +120,21 @@ const VendorFurnitureRow = ({
                 color: "#A18B5D",
               }}
             >
-              <FiImage size={22} />
+              <FiImage size={20} />
             </Box>
           )}
         </Box>
       </TableCell>
 
-      {/* Furniture Details - Description Removed */}
+      {/* Furniture Details */}
       <TableCell sx={{ minWidth: 180, maxWidth: 250 }}>
         <Typography
           sx={{
             color: "#17243D",
-            fontSize: 12.5,
+            fontSize: { xs: 11, sm: 12.5 },
             fontWeight: 750,
             lineHeight: 1.5,
+            overflowWrap: "anywhere",
           }}
         >
           {item.name}
@@ -164,7 +166,8 @@ const VendorFurnitureRow = ({
             border: "1px solid #EAE4D7",
             fontSize: 10,
             fontWeight: 650,
-            whiteSpace: "nowrap",
+            whiteSpace: "normal",
+            overflowWrap: "anywhere",
           }}
         >
           {categoryName || "Unknown Category"}
@@ -176,7 +179,7 @@ const VendorFurnitureRow = ({
         <Typography
           sx={{
             color: "#17243D",
-            fontSize: 14,
+            fontSize: { xs: 12, sm: 14 },
             fontWeight: 800,
             whiteSpace: "nowrap",
           }}
@@ -250,6 +253,7 @@ const VendorFurnitureRow = ({
               backgroundColor: item.isAvailable
                 ? "#4D9561"
                 : "#C65C55",
+              flexShrink: 0,
             }}
           />
 
@@ -285,6 +289,7 @@ const VendorFurnitureRow = ({
               height: 6,
               borderRadius: "50%",
               backgroundColor: approval.dot,
+              flexShrink: 0,
             }}
           />
 
@@ -336,9 +341,8 @@ const VendorFurnitureRow = ({
           display="flex"
           alignItems="center"
           justifyContent="center"
-          gap={0.8}
+          gap={{ xs: 0.5, sm: 0.8 }}
         >
-          {/* Edit */}
           <Tooltip
             title={
               approvalStatus === "rejected"
@@ -353,8 +357,8 @@ const VendorFurnitureRow = ({
               onClick={() => onEdit(item)}
               size="small"
               sx={{
-                width: 32,
-                height: 32,
+                width: { xs: 29, sm: 32 },
+                height: { xs: 29, sm: 32 },
                 color: "#8D6D32",
                 backgroundColor: "#F5F0E4",
                 border: "1px solid #E9DFC9",
@@ -370,7 +374,6 @@ const VendorFurnitureRow = ({
             </IconButton>
           </Tooltip>
 
-          {/* Resubmit for Approval */}
           {approvalStatus === "rejected" && (
             <Tooltip
               title="Edit and resubmit for approval"
@@ -380,8 +383,8 @@ const VendorFurnitureRow = ({
                 onClick={() => onEdit(item)}
                 size="small"
                 sx={{
-                  width: 32,
-                  height: 32,
+                  width: { xs: 29, sm: 32 },
+                  height: { xs: 29, sm: 32 },
                   color: "#39734B",
                   backgroundColor: "#EDF6EF",
                   border: "1px solid #D5E8D8",
@@ -398,14 +401,13 @@ const VendorFurnitureRow = ({
             </Tooltip>
           )}
 
-          {/* Delete */}
           <Tooltip title="Delete furniture" arrow>
             <IconButton
               onClick={() => onDelete(item)}
               size="small"
               sx={{
-                width: 32,
-                height: 32,
+                width: { xs: 29, sm: 32 },
+                height: { xs: 29, sm: 32 },
                 color: "#B94D48",
                 backgroundColor: "#FDF0EE",
                 border: "1px solid #F0DEDA",

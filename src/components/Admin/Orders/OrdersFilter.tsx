@@ -1,35 +1,44 @@
 import { Box, InputAdornment, MenuItem, TextField } from "@mui/material";
+
 import { FiSearch } from "react-icons/fi";
 
-interface OrdersFilterProps {
-  search: string;
-  status: string;
-  onSearchChange: (value: string) => void;
-  onStatusChange: (value: string) => void;
-}
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
+import { setPage, setSearchTerm } from "../../../store/slice/admin/adminUser.slice";
+import { setActiveStatus } from "../../../store/slice/user/order.slice";
 
-const OrdersFilter = ({
-  search,
-  status,
-  onSearchChange,
-  onStatusChange,
-}: OrdersFilterProps) => {
+const OrdersFilter = () => {
+  const dispatch = useAppDispatch();
+
+  const { searchTerm, activeStatus } = useAppSelector((state) => state.order);
+
+  const handleSearchChange = (value: string) => {
+    dispatch(setSearchTerm(value));
+    dispatch(setPage(0));
+  };
+
+  const handleStatusChange = (value: string) => {
+    dispatch(setActiveStatus(value));
+    dispatch(setPage(0));
+  };
+
   return (
     <Box
       sx={{
         display: "flex",
-        flexDirection: { xs: "column", sm: "row" },
+        flexDirection: {
+          xs: "column",
+          sm: "row",
+        },
         gap: 2,
-        mb: 3,
         width: "100%",
       }}
     >
       <TextField
         fullWidth
         size="small"
-        value={search}
-        onChange={(event) => onSearchChange(event.target.value)}
-        placeholder="Search by order ID or customer..."
+        value={searchTerm}
+        onChange={(event) => handleSearchChange(event.target.value)}
+        placeholder="Search order, customer, furniture..."
         slotProps={{
           input: {
             startAdornment: (
@@ -41,9 +50,10 @@ const OrdersFilter = ({
         }}
         sx={{
           "& .MuiOutlinedInput-root": {
-            minHeight: 46,
-            borderRadius: 2,
-            bgcolor: "#FFFFFF",
+            minHeight: 44,
+            borderRadius: "10px",
+            bgcolor: "#FAFBFD",
+            fontSize: 12,
           },
         }}
       />
@@ -51,18 +61,22 @@ const OrdersFilter = ({
       <TextField
         select
         size="small"
-        value={status}
-        onChange={(event) => onStatusChange(event.target.value)}
+        value={activeStatus}
+        onChange={(event) => handleStatusChange(event.target.value)}
         sx={{
-          minWidth: { xs: "100%", sm: 190 },
+          minWidth: {
+            xs: "100%",
+            sm: 190,
+          },
           "& .MuiOutlinedInput-root": {
-            minHeight: 46,
-            borderRadius: 2,
-            bgcolor: "#FFFFFF",
+            minHeight: 44,
+            borderRadius: "10px",
+            bgcolor: "#FAFBFD",
+            fontSize: 12,
           },
         }}
       >
-        <MenuItem value="All">All Orders</MenuItem>
+        <MenuItem value="All Orders">All Orders</MenuItem>
         <MenuItem value="Pending">Pending</MenuItem>
         <MenuItem value="Confirmed">Confirmed</MenuItem>
         <MenuItem value="Active">Active</MenuItem>

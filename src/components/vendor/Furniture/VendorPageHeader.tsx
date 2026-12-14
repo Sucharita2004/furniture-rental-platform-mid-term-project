@@ -1,5 +1,6 @@
 
 import { Box, Button, Typography } from "@mui/material";
+
 import {
   FiPlus,
   FiArrowUpRight,
@@ -7,7 +8,10 @@ import {
 } from "react-icons/fi";
 
 import { useAppDispatch } from "../../../hooks/useRedux";
-import { openAddFurnitureDialog } from "../../../store/slice/vendor/vendorFurniture.slice";
+
+import {
+  openAddFurnitureDialog,
+} from "../../../store/slice/vendor/vendorFurniture.slice";
 
 interface VendorPageHeaderProps {
   eyebrow: string;
@@ -37,55 +41,65 @@ const VendorPageHeader = ({
         justifyContent: "space-between",
         alignItems: { xs: "flex-start", md: "center" },
         flexDirection: { xs: "column", md: "row" },
-        gap: 3,
-        p: { xs: 2.5, sm: 3.5 },
-        borderRadius: 4,
+        gap: { xs: 2, sm: 3 },
+        p: { xs: 2, sm: 3, md: 3.5 },
+        borderRadius: { xs: 2.5, sm: 3, md: 4 },
         background:
           "linear-gradient(115deg, #17243D 0%, #223653 65%, #304765 100%)",
         boxShadow: "0 16px 35px rgba(23,36,61,0.13)",
         "&::before": {
           content: '""',
           position: "absolute",
-          width: 250,
-          height: 250,
+          width: { xs: 180, sm: 250 },
+          height: { xs: 180, sm: 250 },
           borderRadius: "50%",
           border: "1px solid rgba(221,190,112,0.18)",
-          right: { xs: -120, md: 90 },
-          top: -150,
+          right: { xs: -100, md: 90 },
+          top: { xs: -110, md: -150 },
         },
         "&::after": {
           content: '""',
           position: "absolute",
-          width: 180,
-          height: 180,
+          width: { xs: 130, sm: 180 },
+          height: { xs: 130, sm: 180 },
           borderRadius: "50%",
           backgroundColor: "rgba(221,190,112,0.055)",
-          right: { xs: -75, md: 135 },
-          bottom: -120,
+          right: { xs: -65, md: 135 },
+          bottom: { xs: -90, md: -120 },
         },
       }}
     >
-      <Box sx={{ position: "relative", zIndex: 1, maxWidth: 650 }}>
+      <Box
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 650,
+          width: "100%",
+          minWidth: 0,
+        }}
+      >
         <Box
           sx={{
             display: "inline-flex",
             alignItems: "center",
             gap: 1,
-            mb: 1.5,
+            mb: { xs: 1.2, sm: 1.5 },
             px: 1.3,
             py: 0.7,
             borderRadius: 5,
             color: "#E5C46B",
             backgroundColor: "rgba(229,196,107,0.12)",
             border: "1px solid rgba(229,196,107,0.2)",
+            maxWidth: "100%",
           }}
         >
           <FiGrid size={12} />
+
           <Typography
             component="span"
-            fontSize={10}
+            fontSize={{ xs: 9, sm: 10 }}
             fontWeight={800}
-            letterSpacing={1.8}
+            letterSpacing={{ xs: 1.2, sm: 1.8 }}
           >
             {eyebrow}
           </Typography>
@@ -93,11 +107,16 @@ const VendorPageHeader = ({
 
         <Typography
           sx={{
-            fontSize: { xs: 27, sm: 34, md: 38 },
+            fontSize: {
+              xs: 23,
+              sm: 30,
+              md: 38,
+            },
             lineHeight: 1.15,
             fontWeight: 850,
-            letterSpacing: -0.8,
+            letterSpacing: { xs: -0.4, sm: -0.8 },
             color: "#FFFFFF",
+            overflowWrap: "anywhere",
           }}
         >
           {title}
@@ -107,7 +126,7 @@ const VendorPageHeader = ({
           sx={{
             mt: 1,
             maxWidth: 540,
-            fontSize: { xs: 12, sm: 13 },
+            fontSize: { xs: 11, sm: 12, md: 13 },
             lineHeight: 1.8,
             color: "rgba(255,255,255,0.68)",
           }}
@@ -120,7 +139,7 @@ const VendorPageHeader = ({
             display: "flex",
             alignItems: "center",
             gap: 1,
-            mt: 2.2,
+            mt: { xs: 1.7, sm: 2.2 },
           }}
         >
           <Box
@@ -130,10 +149,12 @@ const VendorPageHeader = ({
               borderRadius: "50%",
               backgroundColor: "#DDBE70",
               boxShadow: "0 0 0 4px rgba(221,190,112,0.12)",
+              flexShrink: 0,
             }}
           />
+
           <Typography
-            fontSize={11}
+            fontSize={{ xs: 10, sm: 11 }}
             fontWeight={600}
             color="rgba(255,255,255,0.7)"
           >
@@ -152,13 +173,14 @@ const VendorPageHeader = ({
             position: "relative",
             zIndex: 1,
             flexShrink: 0,
-            px: 2.4,
-            py: 1.35,
+            width: { xs: "100%", md: "auto" },
+            px: { xs: 2, sm: 2.4 },
+            py: { xs: 1.2, sm: 1.35 },
             borderRadius: 2,
             color: "#17243D",
             backgroundColor: "#DDBE70",
             textTransform: "none",
-            fontSize: 13,
+            fontSize: { xs: 12, sm: 13 },
             fontWeight: 800,
             boxShadow: "0 8px 20px rgba(0,0,0,0.14)",
             "&:hover": {
@@ -167,7 +189,6 @@ const VendorPageHeader = ({
               boxShadow: "0 11px 24px rgba(0,0,0,0.18)",
             },
             transition: "all 0.2s ease",
-            width: { xs: "100%", md: "auto" },
           }}
         >
           {actionLabel}

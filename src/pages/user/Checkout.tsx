@@ -246,7 +246,7 @@ const Checkout = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8F5EF] px-4 py-8 text-[#17243D] sm:px-6 lg:px-10 lg:py-12">
+    <main className="min-h-screen bg-[#F8F5EF] px-4 py-15 text-[#17243D] sm:px-6 lg:px-10 lg:py-25">
       <div className="mx-auto max-w-[1440px]">
         <CheckoutHeader />
 

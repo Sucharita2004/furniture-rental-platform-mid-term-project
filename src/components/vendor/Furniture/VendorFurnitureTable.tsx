@@ -117,32 +117,44 @@ const VendorFurnitureTable = () => {
         sx={{
           width: "100%",
           maxWidth: "100%",
-          overflowX: "hidden",
+          overflowX: "auto",
+          overflowY: "hidden",
           backgroundColor: "#F0EFE9",
+          WebkitOverflowScrolling: "touch",
+          "&::-webkit-scrollbar": {
+            height: 7,
+          },
+          "&::-webkit-scrollbar-track": {
+            backgroundColor: "#EAE9E3",
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "#C8C2B4",
+            borderRadius: 5,
+          },
         }}
       >
         <Table
           sx={{
             width: "100%",
-            minWidth: 0,
+            minWidth: { xs: 1050, sm: 1100, md: 1200 },
             tableLayout: "fixed",
             borderCollapse: "separate",
             borderSpacing: 0,
             "& th, & td": {
-              px: { xs: 0.7, sm: 1, md: 1.2 },
+              px: { xs: 1, sm: 1.2 },
               overflow: "hidden",
             },
           }}
         >
           <colgroup>
-            <col style={{ width: "8%" }} />
-            <col style={{ width: "17%" }} />
-            <col style={{ width: "14%" }} />
-            <col style={{ width: "11%" }} />
-            <col style={{ width: "8%" }} />
-            <col style={{ width: "13%" }} />
-            <col style={{ width: "14%" }} />
-            <col style={{ width: "15%" }} />
+            <col style={{ width: "90px" }} />
+            <col style={{ width: "200px" }} />
+            <col style={{ width: "150px" }} />
+            <col style={{ width: "120px" }} />
+            <col style={{ width: "90px" }} />
+            <col style={{ width: "135px" }} />
+            <col style={{ width: "155px" }} />
+            <col style={{ width: "150px" }} />
           </colgroup>
 
           <TableHead>
@@ -151,13 +163,13 @@ const VendorFurnitureTable = () => {
                 backgroundColor: "#DDE1E5",
                 "& th": {
                   borderBottom: "1px solid #C9CED4",
-                  py: 1.8,
+                  py: { xs: 1.5, sm: 1.8 },
                   color: "#465367",
                   fontSize: { xs: 8, sm: 9, md: 10 },
                   fontWeight: 800,
                   letterSpacing: 0.5,
                   textTransform: "uppercase",
-                  whiteSpace: "normal",
+                  whiteSpace: "nowrap",
                   lineHeight: 1.4,
                   backgroundColor: "#DDE1E5",
                 },
@@ -238,16 +250,17 @@ const VendorFurnitureTable = () => {
         </Table>
       </TableContainer>
 
-      {/* Stylish Pagination */}
+      {/* Pagination */}
       <Box
         sx={{
-          px: { xs: 2, sm: 2.5 },
-          py: 2,
+          px: { xs: 1.5, sm: 2.5 },
+          py: { xs: 1.5, sm: 2 },
           display: "flex",
-          alignItems: "center",
+          alignItems: { xs: "stretch", sm: "center" },
           justifyContent: "space-between",
+          flexDirection: { xs: "column", sm: "row" },
           flexWrap: "wrap",
-          gap: 2,
+          gap: { xs: 1.5, sm: 2 },
           background:
             "linear-gradient(110deg, #E8E6DC 0%, #E2E1D9 100%)",
           borderTop: "1px solid #D2D0C6",
@@ -321,7 +334,7 @@ const VendorFurnitureTable = () => {
             display: "flex",
             alignItems: "center",
             gap: 0.8,
-            justifyContent: "center",
+            justifyContent: { xs: "flex-start", sm: "center" },
           }}
         >
           <Typography
@@ -342,8 +355,8 @@ const VendorFurnitureTable = () => {
           sx={{
             display: "flex",
             alignItems: "center",
+            justifyContent: { xs: "space-between", sm: "flex-end" },
             gap: 1,
-            ml: { xs: "auto", sm: 0 },
           }}
         >
           <Button

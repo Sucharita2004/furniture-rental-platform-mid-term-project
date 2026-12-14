@@ -75,7 +75,7 @@ const Cart = () => {
   );
 
   return (
-    <main className="min-h-screen bg-[#FFF9FA] px-4 py-10 text-[#17243D] sm:px-6 lg:px-10">
+    <main className="min-h-screen bg-[#FFF9FA] px-4 py-25 text-[#17243D] sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
 
         {/* Header */}

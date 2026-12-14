@@ -74,7 +74,7 @@ const FurnitureBanner = () => {
 
      
             <div className="mt-6 flex flex-wrap items-center gap-2">
-              {["Living Room", "Bedroom", "Work From Home", "Dining"].map(
+              {["Living Room", "Bedroom", "Dining"].map(
                 (category) => (
                   <span
                     key={category}

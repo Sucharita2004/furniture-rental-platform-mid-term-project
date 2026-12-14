@@ -53,7 +53,7 @@ const UserAccountSidebar = () => {
 
   return (
     <aside className="h-fit w-full rounded-3xl border border-[#DCE3EE] bg-[#EEF2F7] p-4 shadow-[0_10px_30px_-10px_rgba(23,36,61,0.1)]">
-      {/* Clean Navy & Gold Profile Card */}
+
       <div className="rounded-2xl bg-[#17243D] p-5 text-white">
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#223354] text-base font-bold tracking-wider text-[#DDBE70] ring-1 ring-[#DDBE70]/40">
