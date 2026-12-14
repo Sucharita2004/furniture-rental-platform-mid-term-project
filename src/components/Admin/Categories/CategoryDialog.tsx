@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 
 import {
@@ -176,8 +177,11 @@ const CategoryDailog = () => {
       maxWidth="sm"
       PaperProps={{
         sx: {
-          borderRadius: "18px",
+          borderRadius: { xs: "12px", sm: "18px" },
           overflow: "hidden",
+          width: { xs: "calc(100% - 20px)", sm: "100%" },
+          maxHeight: { xs: "calc(100% - 20px)", sm: "calc(100% - 64px)" },
+          m: { xs: 1.25, sm: 2 },
         },
       }}
     >
@@ -186,26 +190,42 @@ const CategoryDailog = () => {
         sx={{
           backgroundColor: "#17243D",
           color: "#FFFFFF",
-          px: 3,
-          py: 2.5,
+          px: { xs: 2, sm: 3 },
+          py: { xs: 1.8, sm: 2.5 },
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          gap: 1,
         }}
       >
-        <Box>
-          <Typography fontSize={19} fontWeight={700}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              fontSize: { xs: 16, sm: 19 },
+              fontWeight: 700,
+            }}
+          >
             {dialog.isEdit ? "Update Category" : "Create Category"}
           </Typography>
 
-          <Typography fontSize={12} color="#B8C2D2" mt={0.5}>
+          <Typography
+            sx={{
+              fontSize: { xs: 10, sm: 12 },
+              color: "#B8C2D2",
+              mt: 0.5,
+              lineHeight: 1.5,
+            }}
+          >
             {dialog.isEdit
               ? "Edit your existing category details."
               : "Add a new furniture category to your store."}
           </Typography>
         </Box>
 
-        <IconButton onClick={handleClose} sx={{ color: "#FFFFFF" }}>
+        <IconButton
+          onClick={handleClose}
+          sx={{ color: "#FFFFFF", flexShrink: 0 }}
+        >
           <FiX size={20} />
         </IconButton>
       </Box>
@@ -219,11 +239,13 @@ const CategoryDailog = () => {
           flexDirection: "column",
           minHeight: 0,
           flex: 1,
+          overflow: "hidden",
         }}
       >
         <DialogContent
           sx={{
-            p: 3,
+            px: { xs: 2, sm: 3 },
+            py: { xs: 2, sm: 3 },
             flex: "1 1 auto",
             minHeight: 0,
             overflowY: "auto",
@@ -253,7 +275,13 @@ const CategoryDailog = () => {
           />
 
           {/* Category Image */}
-          <Typography fontSize={12} fontWeight={700} color="#17243D" mb={1}>
+          <Typography
+            fontSize={12}
+            fontWeight={700}
+            color="#17243D"
+            mb={1}
+            mt={1}
+          >
             Category Image
           </Typography>
 
@@ -261,15 +289,14 @@ const CategoryDailog = () => {
             sx={{
               border: "1px dashed #C9CFD9",
               borderRadius: "13px",
-              minHeight: 190,
-              p: 2,
+              minHeight: { xs: 170, sm: 190 },
+              p: { xs: 1.5, sm: 2 },
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
               gap: 1.5,
               backgroundColor: "#FAFBFC",
-              overflow: "visible",
               width: "100%",
               boxSizing: "border-box",
             }}
@@ -279,13 +306,12 @@ const CategoryDailog = () => {
               <Box
                 sx={{
                   position: "relative",
-                  width: 165,
-                  height: 140,
+                  width: { xs: 145, sm: 165 },
+                  height: { xs: 120, sm: 140 },
                   flexShrink: 0,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  overflow: "visible",
                 }}
               >
                 <Box
@@ -293,8 +319,8 @@ const CategoryDailog = () => {
                   src={previewImage}
                   alt="Category preview"
                   sx={{
-                    width: 145,
-                    height: 120,
+                    width: { xs: 125, sm: 145 },
+                    height: { xs: 100, sm: 120 },
                     objectFit: "cover",
                     borderRadius: "10px",
                     border: "1px solid #E2E6ED",
@@ -340,13 +366,17 @@ const CategoryDailog = () => {
               </Box>
             )}
 
-            <Typography fontSize={12} color="#8993A5" textAlign="center">
+            <Typography
+              fontSize={12}
+              color="#8993A5"
+              textAlign="center"
+              sx={{ lineHeight: 1.5 }}
+            >
               {previewImage
                 ? "Choose another image to replace this one"
                 : "Upload a category image"}
             </Typography>
 
-            {/* Always Visible Upload Button */}
             <Button
               component="label"
               variant="outlined"
@@ -374,6 +404,7 @@ const CategoryDailog = () => {
               }}
             >
               Choose Image
+
               <input
                 type="file"
                 hidden
@@ -397,12 +428,17 @@ const CategoryDailog = () => {
         {/* Actions */}
         <DialogActions
           sx={{
-            px: 3,
-            py: 2.5,
+            px: { xs: 2, sm: 3 },
+            py: { xs: 1.5, sm: 2.5 },
             gap: 1,
             flexShrink: 0,
             backgroundColor: "#FFFFFF",
             borderTop: "1px solid #EEF0F3",
+            flexDirection: { xs: "column-reverse", sm: "row" },
+            "& > button": {
+              width: { xs: "100%", sm: "auto" },
+              m: 0,
+            },
           }}
         >
           <Button
@@ -411,6 +447,7 @@ const CategoryDailog = () => {
             sx={{
               borderRadius: "9px",
               px: 2.5,
+              py: 1,
               textTransform: "none",
               color: "#17243D",
               borderColor: "#D5D9E0",
@@ -426,7 +463,8 @@ const CategoryDailog = () => {
             sx={{
               borderRadius: "9px",
               px: 2.5,
-              minWidth: 145,
+              py: 1,
+              minWidth: { xs: "100%", sm: 145 },
               textTransform: "none",
               fontWeight: 600,
               backgroundColor: "#17243D",

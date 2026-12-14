@@ -52,7 +52,6 @@ const UsersTable = () => {
 
   const { page, limit, totalItems, totalPages } = pagination;
 
-  // Search and Role Filtering
   const filteredUsers = (adminUsers ?? []).filter((user) => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -68,7 +67,6 @@ const UsersTable = () => {
   });
 
   const startIndex = totalItems === 0 ? 0 : (page - 1) * limit + 1;
-
   const endIndex = Math.min(page * limit, totalItems);
 
   return (
@@ -76,8 +74,9 @@ const UsersTable = () => {
       elevation={0}
       sx={{
         width: "100%",
+        minWidth: 0,
         overflow: "hidden",
-        borderRadius: "20px",
+        borderRadius: { xs: "12px", sm: "16px", md: "20px" },
         border: "1px solid #E2E8F0",
         backgroundColor: "#FFFFFF",
         boxShadow: "0 8px 30px rgba(23, 36, 61, 0.05)",
@@ -86,22 +85,30 @@ const UsersTable = () => {
       {/* TABLE TITLE */}
       <Box
         sx={{
-          px: { xs: 2, md: 3 },
-          py: 2.5,
+          px: { xs: 1.5, sm: 2, md: 3 },
+          py: { xs: 1.7, sm: 2, md: 2.5 },
           display: "flex",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", sm: "center" },
           justifyContent: "space-between",
-          gap: 2,
+          gap: 1.5,
           flexWrap: "wrap",
           background: "linear-gradient(120deg, #17243D 0%, #243957 100%)",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: { xs: 1, sm: 1.5 },
+            minWidth: 0,
+          }}
+        >
           <Box
             sx={{
-              width: 42,
-              height: 42,
-              borderRadius: "12px",
+              width: { xs: 35, sm: 42 },
+              height: { xs: 35, sm: 42 },
+              flexShrink: 0,
+              borderRadius: { xs: "10px", sm: "12px" },
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -109,15 +116,15 @@ const UsersTable = () => {
               backgroundColor: "#DDBE70",
             }}
           >
-            <FiUsers size={21} />
+            <FiUsers size={20} />
           </Box>
 
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
                 color: "#FFFFFF",
                 fontFamily: "'Poppins', sans-serif",
-                fontSize: { xs: "16px", sm: "19px" },
+                fontSize: { xs: 14, sm: 17, md: 19 },
                 fontWeight: 700,
                 letterSpacing: "0.3px",
               }}
@@ -129,7 +136,7 @@ const UsersTable = () => {
               sx={{
                 color: "#C5D0DF",
                 fontFamily: "'Inter', sans-serif",
-                fontSize: "12px",
+                fontSize: { xs: 10, sm: 12 },
                 mt: 0.3,
               }}
             >
@@ -140,19 +147,22 @@ const UsersTable = () => {
 
         <Box
           sx={{
-            px: 2,
+            px: { xs: 1.2, sm: 2 },
             py: 0.8,
             borderRadius: "30px",
             backgroundColor: "rgba(221, 190, 112, 0.13)",
             border: "1px solid rgba(221, 190, 112, 0.35)",
+            alignSelf: { xs: "flex-start", sm: "center" },
+            flexShrink: 0,
           }}
         >
           <Typography
             sx={{
               color: "#E5C46B",
               fontFamily: "'Poppins', sans-serif",
-              fontSize: "12px",
+              fontSize: { xs: 10, sm: 12 },
               fontWeight: 700,
+              whiteSpace: "nowrap",
             }}
           >
             Total Users: {totalItems}
@@ -165,24 +175,26 @@ const UsersTable = () => {
         sx={{
           width: "100%",
           overflowX: "auto",
+          WebkitOverflowScrolling: "touch",
           "&::-webkit-scrollbar": {
-            height: "7px",
+            height: "6px",
           },
           "&::-webkit-scrollbar-thumb": {
             backgroundColor: "#A0AAB8",
             borderRadius: "10px",
           },
+          "&::-webkit-scrollbar-track": {
+            backgroundColor: "#F1F5F9",
+          },
         }}
       >
         <Table
           sx={{
-            width: "100%",
-            minWidth: 1000,
+            minWidth: { xs: 950, md: 1000 },
             tableLayout: "fixed",
             borderCollapse: "collapse",
           }}
         >
-          {/* Fixed column widths */}
           <colgroup>
             <col style={{ width: "18%" }} />
             <col style={{ width: "24%" }} />
@@ -194,21 +206,17 @@ const UsersTable = () => {
 
           {/* TABLE HEADER */}
           <TableHead>
-            <TableRow
-              sx={{
-                backgroundColor: "#F1F5F9",
-              }}
-            >
+            <TableRow sx={{ backgroundColor: "#F1F5F9" }}>
               {headings.map((heading, index) => (
                 <TableCell
                   key={heading}
                   sx={{
-                    py: 2.5,
-                    px: 2,
+                    py: { xs: 1.7, sm: 2.5 },
+                    px: { xs: 1.5, sm: 2 },
                     fontFamily: "'Manrope', sans-serif",
-                    fontSize: "11px",
+                    fontSize: { xs: "10px", sm: "11px" },
                     fontWeight: 800,
-                    letterSpacing: "1.5px",
+                    letterSpacing: { xs: "1px", sm: "1.5px" },
                     textTransform: "uppercase",
                     color: index === 1 ? "#A47B28" : "#17243D",
                     backgroundColor:
@@ -238,10 +246,7 @@ const UsersTable = () => {
               </TableRow>
             ) : filteredUsers.length > 0 ? (
               filteredUsers.map((user) => (
-                <UsersTableRow
-                  key={user.$id}
-                  user={user}
-                />
+                <UsersTableRow key={user.$id} user={user} />
               ))
             ) : (
               <TableRow>
@@ -270,13 +275,13 @@ const UsersTable = () => {
       {/* PAGINATION FOOTER */}
       <Box
         sx={{
-          px: { xs: 2, md: 3 },
-          py: 2,
+          px: { xs: 1.5, sm: 2, md: 3 },
+          py: { xs: 1.7, sm: 2 },
           display: "flex",
-          alignItems: "center",
+          alignItems: { xs: "stretch", md: "center" },
           justifyContent: "space-between",
-          gap: 2,
-          flexWrap: "wrap",
+          flexDirection: { xs: "column", md: "row" },
+          gap: { xs: 1.8, md: 2 },
           backgroundColor: "#FAFBFD",
           borderTop: "1px solid #E8EDF3",
         }}
@@ -286,6 +291,7 @@ const UsersTable = () => {
           sx={{
             display: "flex",
             alignItems: "center",
+            justifyContent: "space-between",
             gap: 1.2,
           }}
         >
@@ -293,7 +299,7 @@ const UsersTable = () => {
             sx={{
               color: "#64748B",
               fontFamily: "'Inter', sans-serif",
-              fontSize: "12px",
+              fontSize: { xs: 11, sm: 12 },
               fontWeight: 600,
               whiteSpace: "nowrap",
             }}
@@ -337,28 +343,17 @@ const UsersTable = () => {
           sx={{
             color: "#64748B",
             fontFamily: "'Inter', sans-serif",
-            fontSize: "12px",
+            fontSize: { xs: 11, sm: 12 },
             fontWeight: 500,
             whiteSpace: "nowrap",
+            textAlign: { xs: "center", md: "left" },
           }}
         >
-          <Box
-            component="span"
-            sx={{
-              color: "#17243D",
-              fontWeight: 800,
-            }}
-          >
+          <Box component="span" sx={{ color: "#17243D", fontWeight: 800 }}>
             {startIndex}–{endIndex}
           </Box>{" "}
           of{" "}
-          <Box
-            component="span"
-            sx={{
-              color: "#17243D",
-              fontWeight: 800,
-            }}
-          >
+          <Box component="span" sx={{ color: "#17243D", fontWeight: 800 }}>
             {totalItems}
           </Box>{" "}
           users
@@ -369,7 +364,8 @@ const UsersTable = () => {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1.2,
+            justifyContent: { xs: "space-between", md: "flex-end" },
+            gap: { xs: 0.8, sm: 1.2 },
           }}
         >
           <Button
@@ -377,13 +373,14 @@ const UsersTable = () => {
             onClick={() => dispatch(setPage(page - 1))}
             startIcon={<FiChevronLeft size={17} />}
             sx={{
-              px: 2,
+              px: { xs: 1.2, sm: 2 },
               py: 0.9,
-              minWidth: 105,
+              minWidth: { xs: 0, sm: 105 },
+              flex: { xs: 1, sm: "initial" },
               borderRadius: "10px",
               textTransform: "none",
               fontFamily: "'Poppins', sans-serif",
-              fontSize: "12px",
+              fontSize: { xs: 10, sm: 12 },
               fontWeight: 700,
               color: "#17243D",
               backgroundColor: "#FFFFFF",
@@ -422,6 +419,7 @@ const UsersTable = () => {
               fontFamily: "'Poppins', sans-serif",
               fontSize: "12px",
               fontWeight: 800,
+              flexShrink: 0,
             }}
           >
             {page}
@@ -432,13 +430,14 @@ const UsersTable = () => {
             onClick={() => dispatch(setPage(page + 1))}
             endIcon={<FiChevronRight size={17} />}
             sx={{
-              px: 2,
+              px: { xs: 1.2, sm: 2 },
               py: 0.9,
-              minWidth: 105,
+              minWidth: { xs: 0, sm: 105 },
+              flex: { xs: 1, sm: "initial" },
               borderRadius: "10px",
               textTransform: "none",
               fontFamily: "'Poppins', sans-serif",
-              fontSize: "12px",
+              fontSize: { xs: 10, sm: 12 },
               fontWeight: 700,
               color: "#17243D",
               background: "linear-gradient(135deg, #E5C46B, #DDBE70)",

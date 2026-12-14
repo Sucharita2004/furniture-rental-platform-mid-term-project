@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 
 import {
@@ -15,8 +16,8 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { FiLayers, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
+import { FiLayers, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { toast } from "sonner";
 
 import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
@@ -69,6 +70,7 @@ const CategoryTable = () => {
       ).unwrap();
 
       toast.success("Category deleted successfully.");
+
       const remainingItems = pagination.totalItems - 1;
 
       const lastPage = Math.max(
@@ -125,22 +127,34 @@ const CategoryTable = () => {
   );
 
   return (
-    <Box sx={{ width: "100%" }}>
-      {/* Category Table */}
+    <Box sx={{ width: "100%", minWidth: 0 }}>
       <TableContainer
         component={Paper}
         elevation={0}
         sx={{
-          mt: 3,
+          mt: { xs: 2, sm: 3 },
+          width: "100%",
           border: "1px solid #E8EAF0",
-          borderRadius: "18px",
+          borderRadius: { xs: "12px", sm: "18px" },
           overflowX: "auto",
           overflowY: "hidden",
           backgroundColor: "#FFFFFF",
           boxShadow: "0 5px 22px rgba(23,36,61,0.035)",
+          "&::-webkit-scrollbar": {
+            height: 6,
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "#D5D9E0",
+            borderRadius: 10,
+          },
         }}
       >
-        <Table sx={{ minWidth: 850 }}>
+        <Table
+          sx={{
+            minWidth: { xs: 750, sm: 850 },
+            tableLayout: "auto",
+          }}
+        >
           <TableHead>
             <TableRow
               sx={{
@@ -148,11 +162,11 @@ const CategoryTable = () => {
                 "& th": {
                   color: "#E8ECF3",
                   fontWeight: 700,
-                  fontSize: 11,
+                  fontSize: { xs: 10, sm: 11 },
                   letterSpacing: "0.7px",
                   textTransform: "uppercase",
-                  py: 2.2,
-                  px: 2.5,
+                  py: { xs: 1.7, sm: 2.2 },
+                  px: { xs: 1.5, sm: 2.5 },
                   borderBottom: "none",
                   whiteSpace: "nowrap",
                 },
@@ -227,31 +241,39 @@ const CategoryTable = () => {
         </Table>
       </TableContainer>
 
-      {/* Custom Pagination */}
+      {/* Responsive Pagination */}
       <Paper
         elevation={0}
         sx={{
           mt: 2,
           px: { xs: 1.5, sm: 2.5 },
-          py: 2,
-          borderRadius: "16px",
+          py: { xs: 1.8, sm: 2 },
+          borderRadius: { xs: "12px", sm: "16px" },
           border: "1px solid #E8EAF0",
           backgroundColor: "#FFFFFF",
         }}
       >
         <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-          flexWrap="wrap"
-          gap={2}
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: { xs: 2, sm: 2 },
+          }}
         >
           {/* Rows Per Page */}
-          <Box display="flex" alignItems="center" gap={1.5}>
+          <Box
+            display="flex"
+            alignItems="center"
+            gap={1.5}
+            sx={{ width: { xs: "100%", sm: "auto" } }}
+          >
             <Box
               sx={{
                 width: 37,
                 height: 37,
+                flexShrink: 0,
                 borderRadius: "11px",
                 backgroundColor: "#F5F0E4",
                 color: "#A8873D",
@@ -273,7 +295,7 @@ const CategoryTable = () => {
                 DISPLAY
               </Typography>
 
-              <Box display="flex" alignItems="center" gap={0.8}>
+              <Box display="flex" alignItems="center" gap={0.8} flexWrap="wrap">
                 <Typography fontSize={12} color="#17243D" fontWeight={600}>
                   Rows per page
                 </Typography>
@@ -315,12 +337,14 @@ const CategoryTable = () => {
             sx={{
               display: "flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: 1,
               px: 1.7,
               py: 1,
               borderRadius: "10px",
               backgroundColor: "#F7F8FA",
               border: "1px solid #ECEEF2",
+              width: { xs: "100%", sm: "auto" },
             }}
           >
             <Typography fontSize={11} color="#8993A5">
@@ -354,13 +378,22 @@ const CategoryTable = () => {
           </Box>
 
           {/* Previous / Next */}
-          <Box display="flex" alignItems="center" gap={1}>
+          <Box
+            display="flex"
+            alignItems="center"
+            gap={1}
+            sx={{
+              width: { xs: "100%", sm: "auto" },
+              justifyContent: { xs: "space-between", sm: "flex-end" },
+            }}
+          >
             <Button
               disabled={pagination.page <= 1 || isLoading}
               onClick={() => dispatch(setPrev())}
               startIcon={<FiChevronLeft size={15} />}
               sx={{
-                minWidth: 105,
+                minWidth: { xs: 0, sm: 105 },
+                flex: { xs: 1, sm: "initial" },
                 height: 38,
                 px: 1.5,
                 borderRadius: "10px",
@@ -391,7 +424,8 @@ const CategoryTable = () => {
               onClick={() => dispatch(setNext())}
               endIcon={<FiChevronRight size={15} />}
               sx={{
-                minWidth: 85,
+                minWidth: { xs: 0, sm: 85 },
+                flex: { xs: 1, sm: "initial" },
                 height: 38,
                 px: 1.7,
                 borderRadius: "10px",

@@ -1,3 +1,4 @@
+
 import { Box, MenuItem, TextField, Typography } from "@mui/material";
 
 export interface CategoryFormValue {
@@ -20,9 +21,11 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
   };
 
   const fieldStyle = {
+    width: "100%",
     "& .MuiOutlinedInput-root": {
       borderRadius: 2,
       backgroundColor: "#FFFFFF",
+      fontSize: { xs: 13, sm: 14 },
       "& fieldset": { borderColor: "#E3E6EB" },
       "&:hover fieldset": { borderColor: "#DDBE70" },
       "&.Mui-focused fieldset": { borderColor: "#B28A36" },
@@ -31,10 +34,23 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
   };
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-      <Box>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: { xs: 2, sm: 2.5 },
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
+      <Box sx={{ width: "100%" }}>
         <Typography
-          sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}
+          sx={{
+            fontSize: { xs: 12, sm: 13 },
+            fontWeight: 700,
+            color: "#17243D",
+            mb: 1,
+          }}
         >
           Category Name
         </Typography>
@@ -49,9 +65,14 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
         />
       </Box>
 
-      <Box>
+      <Box sx={{ width: "100%" }}>
         <Typography
-          sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}
+          sx={{
+            fontSize: { xs: 12, sm: 13 },
+            fontWeight: 700,
+            color: "#17243D",
+            mb: 1,
+          }}
         >
           Description
         </Typography>
@@ -67,9 +88,14 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
         />
       </Box>
 
-      <Box>
+      <Box sx={{ width: "100%" }}>
         <Typography
-          sx={{ fontSize: 13, fontWeight: 700, color: "#17243D", mb: 1 }}
+          sx={{
+            fontSize: { xs: 12, sm: 13 },
+            fontWeight: 700,
+            color: "#17243D",
+            mb: 1,
+          }}
         >
           Category Status
         </Typography>
@@ -92,10 +118,18 @@ const CategoryForm = ({ value, onChange }: CategoryFormProps) => {
           backgroundColor: "#F8F6F0",
           border: "1px solid #EEE7D7",
           borderRadius: 2,
-          p: 2,
+          p: { xs: 1.5, sm: 2 },
+          width: "100%",
+          boxSizing: "border-box",
         }}
       >
-        <Typography sx={{ color: "#8C7137", fontSize: 12, lineHeight: 1.7 }}>
+        <Typography
+          sx={{
+            color: "#8C7137",
+            fontSize: { xs: 11, sm: 12 },
+            lineHeight: 1.7,
+          }}
+        >
           Keep category names clear and easy to understand so customers can find
           furniture collections without confusion.
         </Typography>

@@ -1,6 +1,12 @@
+
 import { Box, Typography } from "@mui/material";
 
-import { FiUsers, FiUserCheck, FiUserX, FiBriefcase } from "react-icons/fi";
+import {
+  FiUsers,
+  FiUserCheck,
+  FiUserX,
+  FiBriefcase,
+} from "react-icons/fi";
 
 import { useAppSelector } from "../../../hooks/useRedux";
 
@@ -60,14 +66,16 @@ const UsersStats = () => {
   return (
     <Box
       sx={{
+        width: "100%",
+        minWidth: 0,
         display: "grid",
         gridTemplateColumns: {
           xs: "repeat(1, minmax(0, 1fr))",
           sm: "repeat(2, minmax(0, 1fr))",
-          xl: "repeat(4, minmax(0, 1fr))",
+          lg: "repeat(4, minmax(0, 1fr))",
         },
-        gap: 2,
-        mb: 3,
+        gap: { xs: 1.25, sm: 1.75, md: 2 },
+        mb: { xs: 2, sm: 2.5, md: 3 },
       }}
     >
       {stats.map((item) => {
@@ -77,14 +85,15 @@ const UsersStats = () => {
           <Box
             key={item.title}
             sx={{
-              p: 2.5,
-              borderRadius: "16px",
+              minWidth: 0,
+              p: { xs: 1.8, sm: 2, md: 2.5 },
+              borderRadius: { xs: "13px", sm: "16px" },
               bgcolor: item.dark ? "#17243D" : "#FFFFFF",
               border: item.dark ? "none" : "1px solid #E8ECF2",
               boxShadow: "0 4px 18px rgba(23,36,61,0.04)",
               transition: "all 0.25s ease",
               "&:hover": {
-                transform: "translateY(-3px)",
+                transform: { sm: "translateY(-3px)" },
                 boxShadow: "0 9px 24px rgba(23,36,61,0.09)",
               },
             }}
@@ -94,12 +103,13 @@ const UsersStats = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                mb: 2,
+                gap: 1,
+                mb: { xs: 1.2, sm: 2 },
               }}
             >
               <Typography
                 sx={{
-                  fontSize: 12,
+                  fontSize: { xs: 11, sm: 12 },
                   fontWeight: 700,
                   color: item.dark ? "#FFFFFF" : "#718096",
                 }}
@@ -109,9 +119,10 @@ const UsersStats = () => {
 
               <Box
                 sx={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: "12px",
+                  width: { xs: 34, sm: 40 },
+                  height: { xs: 34, sm: 40 },
+                  flexShrink: 0,
+                  borderRadius: { xs: "10px", sm: "12px" },
                   bgcolor: item.dark
                     ? "rgba(221,190,112,0.15)"
                     : `${item.color}15`,
@@ -121,13 +132,13 @@ const UsersStats = () => {
                   justifyContent: "center",
                 }}
               >
-                <Icon size={20} />
+                <Icon size={19} />
               </Box>
             </Box>
 
             <Typography
               sx={{
-                fontSize: 29,
+                fontSize: { xs: 25, sm: 27, md: 29 },
                 fontWeight: 800,
                 lineHeight: 1.2,
                 color: item.dark ? "#FFFFFF" : "#17243D",
@@ -139,7 +150,7 @@ const UsersStats = () => {
             <Typography
               sx={{
                 mt: 0.8,
-                fontSize: 11,
+                fontSize: { xs: 10, sm: 11 },
                 color: item.dark ? "#C3CBD8" : "#94A0B2",
               }}
             >

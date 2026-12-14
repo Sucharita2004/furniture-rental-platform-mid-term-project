@@ -1,4 +1,3 @@
-
 import { Box } from "@mui/material";
 
 import FurnitureHeader from "../../components/Admin/Furniture/FurnitureHeader";
@@ -10,14 +9,35 @@ const AdminFurniture = () => {
     <Box
       sx={{
         width: "100%",
+        maxWidth: "100%",
         minHeight: "100vh",
-        p: { xs: 1.5, sm: 2.5, md: 3.5 },
+        boxSizing: "border-box",
+
+        p: {
+          xs: 1,
+          sm: 2,
+          md: 2.5,
+          lg: 3.5,
+        },
+
         background: "#F4F1EA",
-        overflow: "hidden",
+
+        overflowX: "auto",
+        overflowY: "visible",
+
+        "& > *": {
+          maxWidth: "100%",
+          boxSizing: "border-box",
+        },
       }}
     >
+      {/* Furniture Header */}
       <FurnitureHeader />
+
+      {/* Furniture Table */}
       <FurnitureTable />
+
+      {/* Furniture Dialog */}
       <FurnitureDialog />
     </Box>
   );

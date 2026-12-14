@@ -30,7 +30,9 @@ const CategoryRow = ({
         transition: "all 0.2s ease",
         "& td": {
           borderColor: "#EEF0F4",
-          py: 1.8,
+          py: { xs: 1.3, sm: 1.8 },
+          px: { xs: 1.5, sm: 2.5 },
+          verticalAlign: "middle",
         },
         "&:hover": {
           backgroundColor: "#FAFBFD",
@@ -38,14 +40,14 @@ const CategoryRow = ({
       }}
     >
       {/* Category Image */}
-      <TableCell>
+      <TableCell sx={{ width: 100 }}>
         <Avatar
           variant="rounded"
           src={getCategoryImageUrl(item.imageId)}
           alt={item.name}
           sx={{
-            width: 58,
-            height: 58,
+            width: { xs: 45, sm: 58 },
+            height: { xs: 45, sm: 58 },
             borderRadius: "10px",
             backgroundColor: "#F1F3F6",
             border: "1px solid #E9ECF1",
@@ -54,22 +56,26 @@ const CategoryRow = ({
       </TableCell>
 
       {/* Category Details */}
-      <TableCell>
+      <TableCell sx={{ minWidth: 170 }}>
         <Typography
-          fontSize={13.5}
+          fontSize={{ xs: 12, sm: 13.5 }}
           fontWeight={700}
           color="#17243D"
-          sx={{ mb: 0.4 }}
+          sx={{
+            mb: 0.4,
+            whiteSpace: "nowrap",
+          }}
         >
           {item.name}
         </Typography>
 
         <Typography
-          fontSize={11}
+          fontSize={{ xs: 10, sm: 11 }}
           color="#929BAC"
           sx={{
             fontWeight: 500,
             letterSpacing: "0.2px",
+            whiteSpace: "nowrap",
           }}
         >
           ID: {item.$id}
@@ -77,9 +83,9 @@ const CategoryRow = ({
       </TableCell>
 
       {/* Description */}
-      <TableCell sx={{ maxWidth: 300 }}>
+      <TableCell sx={{ maxWidth: 300, minWidth: 200 }}>
         <Typography
-          fontSize={12.5}
+          fontSize={{ xs: 11, sm: 12.5 }}
           color="#788397"
           sx={{
             lineHeight: 1.7,
@@ -87,6 +93,7 @@ const CategoryRow = ({
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
+            overflowWrap: "anywhere",
           }}
         >
           {item.description}
@@ -94,11 +101,11 @@ const CategoryRow = ({
       </TableCell>
 
       {/* Status and Switch */}
-      <TableCell>
+      <TableCell sx={{ minWidth: 175 }}>
         <Box
           display="flex"
           alignItems="center"
-          gap={1}
+          gap={{ xs: 0.5, sm: 1 }}
           sx={{ whiteSpace: "nowrap" }}
         >
           <Chip
@@ -159,7 +166,7 @@ const CategoryRow = ({
       </TableCell>
 
       {/* Actions */}
-      <TableCell>
+      <TableCell sx={{ minWidth: 125 }}>
         <Box display="flex" alignItems="center" gap={0.7}>
           <Tooltip title="View">
             <IconButton

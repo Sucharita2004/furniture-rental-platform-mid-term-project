@@ -1,3 +1,4 @@
+
 import {
   Box,
   MenuItem,
@@ -33,6 +34,7 @@ const FurnitureForm = ({
       borderRadius: 2,
       backgroundColor: "#FFFFFF",
       color: "#17243D",
+      fontSize: { xs: 12, sm: 13 },
       "& fieldset": {
         borderColor: "#E3E6EB",
       },
@@ -43,11 +45,9 @@ const FurnitureForm = ({
         borderColor: "#B28A36",
       },
     },
-
     "& .MuiInputLabel-root.Mui-focused": {
       color: "#98752D",
     },
-
     "& .MuiInputBase-input": {
       color: "#17243D",
     },
@@ -70,18 +70,26 @@ const FurnitureForm = ({
       ]
     : activeCategories;
 
+  const labelStyle = {
+    fontSize: { xs: 12, sm: 13 },
+    fontWeight: 700,
+    color: "#17243D",
+    mb: 1,
+  };
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: { xs: 2, sm: 2.5 },
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
       {/* Furniture Name */}
       <Box>
-        <Typography
-          sx={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: "#17243D",
-            mb: 1,
-          }}
-        >
+        <Typography sx={labelStyle}>
           Furniture Name
         </Typography>
 
@@ -90,21 +98,16 @@ const FurnitureForm = ({
           size="small"
           placeholder="e.g. Modern Sofa"
           value={value.name}
-          onChange={(event) => handleChange("name", event.target.value)}
+          onChange={(event) =>
+            handleChange("name", event.target.value)
+          }
           sx={fieldStyle}
         />
       </Box>
 
       {/* Furniture Category */}
       <Box>
-        <Typography
-          sx={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: "#17243D",
-            mb: 1,
-          }}
-        >
+        <Typography sx={labelStyle}>
           Furniture Category
         </Typography>
 
@@ -113,7 +116,9 @@ const FurnitureForm = ({
           fullWidth
           size="small"
           value={value.categoryId || ""}
-          onChange={(event) => handleChange("categoryId", event.target.value)}
+          onChange={(event) =>
+            handleChange("categoryId", event.target.value)
+          }
           sx={fieldStyle}
           disabled={isLoading}
           SelectProps={{
@@ -121,13 +126,17 @@ const FurnitureForm = ({
           }}
         >
           <MenuItem value="" disabled>
-            {isLoading ? "Loading categories..." : "Select a category"}
+            {isLoading
+              ? "Loading categories..."
+              : "Select a category"}
           </MenuItem>
 
           {displayCategories.map((category) => (
             <MenuItem key={category.$id} value={category.$id}>
               {category.name}
-              {!category.isPublished && isEdit ? " (Inactive)" : ""}
+              {!category.isPublished && isEdit
+                ? " (Inactive)"
+                : ""}
             </MenuItem>
           ))}
 
@@ -139,8 +148,18 @@ const FurnitureForm = ({
         </TextField>
 
         {isLoading && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-            <CircularProgress size={14} sx={{ color: "#B28A36" }} />
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              mt: 1,
+            }}
+          >
+            <CircularProgress
+              size={14}
+              sx={{ color: "#B28A36" }}
+            />
             <Typography sx={{ fontSize: 12, color: "#777" }}>
               Loading categories...
             </Typography>
@@ -156,18 +175,11 @@ const FurnitureForm = ({
             xs: "1fr",
             sm: "1fr 1fr",
           },
-          gap: 2,
+          gap: { xs: 2, sm: 2 },
         }}
       >
         <Box>
-          <Typography
-            sx={{
-              fontSize: 13,
-              fontWeight: 700,
-              color: "#17243D",
-              mb: 1,
-            }}
-          >
+          <Typography sx={labelStyle}>
             Price Per Day
           </Typography>
 
@@ -185,14 +197,7 @@ const FurnitureForm = ({
         </Box>
 
         <Box>
-          <Typography
-            sx={{
-              fontSize: 13,
-              fontWeight: 700,
-              color: "#17243D",
-              mb: 1,
-            }}
-          >
+          <Typography sx={labelStyle}>
             Stock Quantity
           </Typography>
 
@@ -202,7 +207,9 @@ const FurnitureForm = ({
             type="number"
             placeholder="e.g. 10"
             value={value.stock}
-            onChange={(event) => handleChange("stock", event.target.value)}
+            onChange={(event) =>
+              handleChange("stock", event.target.value)
+            }
             sx={fieldStyle}
           />
         </Box>
@@ -210,14 +217,7 @@ const FurnitureForm = ({
 
       {/* Description */}
       <Box>
-        <Typography
-          sx={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: "#17243D",
-            mb: 1,
-          }}
-        >
+        <Typography sx={labelStyle}>
           Description
         </Typography>
 
@@ -227,7 +227,9 @@ const FurnitureForm = ({
           minRows={3}
           placeholder="Write a short description about this furniture..."
           value={value.description}
-          onChange={(event) => handleChange("description", event.target.value)}
+          onChange={(event) =>
+            handleChange("description", event.target.value)
+          }
           sx={fieldStyle}
         />
       </Box>
@@ -238,18 +240,19 @@ const FurnitureForm = ({
           backgroundColor: "#F8F6F0",
           border: "1px solid #EEE7D7",
           borderRadius: 2,
-          p: 2,
+          p: { xs: 1.5, sm: 2 },
         }}
       >
         <Typography
           sx={{
             color: "#8C7137",
-            fontSize: 12,
+            fontSize: { xs: 11, sm: 12 },
             lineHeight: 1.7,
           }}
         >
-          Add accurate furniture details, pricing and category information so
-          customers can easily discover the right furniture for their needs.
+          Add accurate furniture details, pricing and category
+          information so customers can easily discover the right
+          furniture for their needs.
         </Typography>
       </Box>
     </Box>

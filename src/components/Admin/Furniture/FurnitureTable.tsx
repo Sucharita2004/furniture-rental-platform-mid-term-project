@@ -57,7 +57,6 @@ const FurnitureTable = () => {
     pagination,
   } = useAppSelector((state) => state.adminFurniture);
 
-  // Fetch furniture
   useEffect(() => {
     dispatch(
       getAdminFurnitureThunk({
@@ -73,7 +72,6 @@ const FurnitureTable = () => {
     approvalFilter,
   ]);
 
-  // Search and category filtering
   const filteredFurniture = (adminFurniture ?? []).filter((item) => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -88,12 +86,10 @@ const FurnitureTable = () => {
     return matchesSearch && matchesCategory;
   });
 
-  // Approval filter change
   const handleApprovalFilterChange = (value: ApprovalFilter) => {
     dispatch(setFurnitureApprovalFilter(value));
   };
 
-  // Delete furniture
   const handleDelete = async (item: AdminFurniture) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${item.name}"?`,
@@ -146,7 +142,6 @@ const FurnitureTable = () => {
     }
   };
 
-  // Approve or reject vendor furniture
   const handleReview = async (
     item: AdminFurniture,
     status: "approved" | "rejected",
@@ -183,7 +178,6 @@ const FurnitureTable = () => {
     }
   };
 
-  // Pagination information
   const startIndex =
     pagination.totalItems === 0
       ? 0
@@ -205,13 +199,25 @@ const FurnitureTable = () => {
     "ACTIONS",
   ];
 
+  const columnWidths = [
+    "85px",
+    "170px",
+    "125px",
+    "110px",
+    "75px",
+    "115px",
+    "145px",
+    "100px",
+  ];
+
   return (
     <Paper
       elevation={0}
       sx={{
         width: "100%",
+        minWidth: 0,
         overflow: "hidden",
-        borderRadius: { xs: "17px", md: "22px" },
+        borderRadius: { xs: "13px", sm: "17px", md: "22px" },
         border: "1px solid #E8E1D5",
         background: "#FFFEFB",
         boxShadow: "0 12px 30px rgba(43,48,57,0.045)",
@@ -220,11 +226,12 @@ const FurnitureTable = () => {
       {/* Header */}
       <Box
         sx={{
-          px: { xs: 2, sm: 2.5, md: 3 },
-          py: 2.2,
+          px: { xs: 1.5, sm: 2.5, md: 3 },
+          py: { xs: 1.5, sm: 2.2 },
           display: "flex",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", sm: "center" },
           justifyContent: "space-between",
+          flexDirection: { xs: "column", sm: "row" },
           flexWrap: "wrap",
           gap: 1.5,
           borderBottom: "1px solid #EEE8DE",
@@ -233,8 +240,8 @@ const FurnitureTable = () => {
         <Box display="flex" alignItems="center" gap={1.3}>
           <Box
             sx={{
-              width: 38,
-              height: 38,
+              width: { xs: 33, sm: 38 },
+              height: { xs: 33, sm: 38 },
               borderRadius: "11px",
               display: "grid",
               placeItems: "center",
@@ -249,7 +256,7 @@ const FurnitureTable = () => {
           <Box>
             <Typography
               sx={{
-                fontSize: 14,
+                fontSize: { xs: 12, sm: 14 },
                 fontWeight: 800,
                 color: "#17243D",
               }}
@@ -272,10 +279,10 @@ const FurnitureTable = () => {
         <Box
           display="flex"
           alignItems="center"
-          gap={1.2}
+          gap={1}
           flexWrap="wrap"
+          width={{ xs: "100%", sm: "auto" }}
         >
-          {/* Approval Filter */}
           <Select
             size="small"
             value={approvalFilter}
@@ -285,7 +292,8 @@ const FurnitureTable = () => {
               )
             }
             sx={{
-              minWidth: 150,
+              minWidth: { xs: 0, sm: 150 },
+              flex: { xs: 1, sm: "initial" },
               height: 36,
               bgcolor: "#FFFFFF",
               borderRadius: "8px",
@@ -312,6 +320,7 @@ const FurnitureTable = () => {
               py: 0.8,
               borderRadius: "8px",
               bgcolor: "#F5F1E8",
+              flexShrink: 0,
             }}
           >
             <Typography
@@ -332,13 +341,21 @@ const FurnitureTable = () => {
       <TableContainer
         sx={{
           width: "100%",
-          overflowX: "hidden",
+          overflowX: "auto",
+          overflowY: "hidden",
+          WebkitOverflowScrolling: "touch",
+          "&::-webkit-scrollbar": {
+            height: 6,
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "#D8CBAF",
+            borderRadius: 10,
+          },
         }}
       >
         <Table
           sx={{
-            width: "100%",
-            minWidth: 0,
+            minWidth: 925,
             tableLayout: "fixed",
             borderCollapse: "separate",
             borderSpacing: 0,
@@ -350,20 +367,11 @@ const FurnitureTable = () => {
                 <TableCell
                   key={heading}
                   sx={{
-                    width: [
-                      "9%",
-                      "17%",
-                      "14%",
-                      "10%",
-                      "7%",
-                      "12%",
-                      "15%",
-                      "16%",
-                    ][index],
-                    py: 2.1,
+                    width: columnWidths[index],
+                    py: { xs: 1.5, sm: 2.1 },
                     px: 1,
                     color: "#DDBE70",
-                    fontSize: 9,
+                    fontSize: { xs: 8, sm: 9 },
                     fontWeight: 900,
                     letterSpacing: 0.5,
                     whiteSpace: "normal",
@@ -443,8 +451,8 @@ const FurnitureTable = () => {
       {/* Pagination */}
       <Box
         sx={{
-          px: { xs: 2, sm: 2.5, md: 3 },
-          py: 2,
+          px: { xs: 1.5, sm: 2.5, md: 3 },
+          py: { xs: 1.5, sm: 2 },
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -455,7 +463,11 @@ const FurnitureTable = () => {
         }}
       >
         <Box display="flex" alignItems="center" gap={1}>
-          <Typography fontSize={11} color="#77766E">
+          <Typography
+            fontSize={{ xs: 10, sm: 11 }}
+            color="#77766E"
+            whiteSpace="nowrap"
+          >
             Rows per page
           </Typography>
 
@@ -463,13 +475,11 @@ const FurnitureTable = () => {
             size="small"
             value={pagination.limit}
             onChange={(event) =>
-              dispatch(
-                setFurnitureLimit(Number(event.target.value)),
-              )
+              dispatch(setFurnitureLimit(Number(event.target.value)))
             }
             sx={{
-              height: 34,
-              minWidth: 68,
+              height: 32,
+              minWidth: 62,
               bgcolor: "#FFFFFF",
               borderRadius: "8px",
               fontSize: 11,
@@ -487,7 +497,11 @@ const FurnitureTable = () => {
           </Select>
         </Box>
 
-        <Typography fontSize={11} color="#77766E">
+        <Typography
+          fontSize={{ xs: 10, sm: 11 }}
+          color="#77766E"
+          whiteSpace="nowrap"
+        >
           <Box
             component="span"
             sx={{
@@ -497,18 +511,23 @@ const FurnitureTable = () => {
           >
             {startIndex}–{endIndex}
           </Box>
-          {" "}of {pagination.totalItems} furniture
+          {" "}of {pagination.totalItems}
         </Typography>
 
-        <Box display="flex" gap={1}>
+        <Box
+          display="flex"
+          gap={0.8}
+          width={{ xs: "100%", sm: "auto" }}
+        >
           <Button
+            fullWidth
             disabled={isLoading || pagination.page <= 1}
             startIcon={<FiChevronLeft />}
             onClick={() =>
               dispatch(setFurniturePage(pagination.page - 1))
             }
             sx={{
-              minWidth: 95,
+              minWidth: { xs: 0, sm: 95 },
               border: "1px solid #E4DCCF",
               borderRadius: "9px",
               color: "#17243D",
@@ -525,6 +544,7 @@ const FurnitureTable = () => {
           </Button>
 
           <Button
+            fullWidth
             disabled={
               isLoading ||
               pagination.page >= pagination.totalPages
@@ -534,7 +554,7 @@ const FurnitureTable = () => {
               dispatch(setFurniturePage(pagination.page + 1))
             }
             sx={{
-              minWidth: 80,
+              minWidth: { xs: 0, sm: 80 },
               bgcolor: "#192942",
               color: "#FFFFFF",
               borderRadius: "9px",

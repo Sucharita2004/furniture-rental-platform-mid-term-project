@@ -50,16 +50,10 @@ const FurnitureRow = ({
 
   const isVendorFurniture = Boolean(item.vendorId);
 
-  // Approval status change without any prompt or alert
   const handleApprovalChange = (status: ApprovalStatus) => {
     if (!onReview || status === "pending") return;
 
-    if (status === "rejected") {
-      onReview(item, "rejected");
-      return;
-    }
-
-    onReview(item, "approved");
+    onReview(item, status);
   };
 
   const getApprovalColors = () => {
@@ -95,18 +89,16 @@ const FurnitureRow = ({
       sx={{
         backgroundColor: "#FFFEFB",
         transition: "all 0.25s ease",
-
         "& td": {
           borderColor: "#EEE9E0",
-          py: 1.8,
-          px: 1,
-          overflow: "hidden",
+          py: { xs: 1.3, sm: 1.8 },
+          px: { xs: 0.8, sm: 1 },
+          overflowWrap: "anywhere",
+          verticalAlign: "middle",
         },
-
         "&:hover": {
           backgroundColor: "#F8F4EB",
         },
-
         "&:hover .furniture-avatar": {
           transform: "scale(1.06)",
         },
@@ -116,8 +108,8 @@ const FurnitureRow = ({
       <TableCell>
         <Box
           sx={{
-            width: 55,
-            height: 55,
+            width: { xs: 42, sm: 55 },
+            height: { xs: 42, sm: 55 },
             p: 0.5,
             borderRadius: "11px",
             background: "#F1EBDD",
@@ -144,10 +136,9 @@ const FurnitureRow = ({
       <TableCell>
         <Typography
           sx={{
-            fontSize: 11.5,
+            fontSize: { xs: 10, sm: 11.5 },
             fontWeight: 800,
             color: "#17243D",
-            maxWidth: "100%",
             overflowWrap: "anywhere",
           }}
         >
@@ -157,7 +148,7 @@ const FurnitureRow = ({
         <Typography
           sx={{
             mt: 0.6,
-            fontSize: 8,
+            fontSize: { xs: 7, sm: 8 },
             color: "#A49B89",
             letterSpacing: 0.3,
             overflowWrap: "anywhere",
@@ -196,7 +187,7 @@ const FurnitureRow = ({
         >
           <Typography
             sx={{
-              fontSize: 9,
+              fontSize: { xs: 8, sm: 9 },
               fontWeight: 700,
               color: "#80652F",
               whiteSpace: "normal",
@@ -212,7 +203,7 @@ const FurnitureRow = ({
       <TableCell>
         <Typography
           sx={{
-            fontSize: 13,
+            fontSize: { xs: 11, sm: 13 },
             fontWeight: 900,
             color: "#17243D",
             whiteSpace: "nowrap",
@@ -267,7 +258,7 @@ const FurnitureRow = ({
             height: 25,
             minWidth: 0,
             borderRadius: "7px",
-            fontSize: 9,
+            fontSize: { xs: 8, sm: 9 },
             fontWeight: 800,
             backgroundColor: item.isAvailable ? "#E5F1E7" : "#F8EBD7",
             color: item.isAvailable ? "#347348" : "#A87922",
@@ -282,12 +273,7 @@ const FurnitureRow = ({
 
       {/* Approval Status */}
       <TableCell>
-        <Box
-          display="flex"
-          alignItems="center"
-          gap={0.4}
-          flexWrap="wrap"
-        >
+        <Box display="flex" alignItems="center" gap={0.4} flexWrap="wrap">
           {isVendorFurniture && onReview ? (
             <Select
               size="small"
@@ -306,20 +292,16 @@ const FurnitureRow = ({
                 fontWeight: 800,
                 color: approvalColors.color,
                 backgroundColor: approvalColors.background,
-
                 "& .MuiOutlinedInput-notchedOutline": {
                   borderColor: approvalColors.border,
                 },
-
                 "&:hover .MuiOutlinedInput-notchedOutline": {
                   borderColor: approvalColors.color,
                 },
-
                 "& .MuiSelect-select": {
                   py: 0.7,
                   px: 0.8,
                 },
-
                 "& .MuiSelect-icon": {
                   color: approvalColors.color,
                   fontSize: 16,
@@ -329,11 +311,9 @@ const FurnitureRow = ({
               <MenuItem value="pending" disabled>
                 Pending
               </MenuItem>
-
               <MenuItem value="approved">
                 Approved
               </MenuItem>
-
               <MenuItem value="rejected">
                 Rejected
               </MenuItem>
@@ -378,8 +358,8 @@ const FurnitureRow = ({
               size="small"
               onClick={() => onEdit(item)}
               sx={{
-                width: 30,
-                height: 30,
+                width: { xs: 27, sm: 30 },
+                height: { xs: 27, sm: 30 },
                 color: "#9B7737",
                 backgroundColor: "#F4EBD8",
                 border: "1px solid #E9DAB8",
@@ -400,8 +380,8 @@ const FurnitureRow = ({
               size="small"
               onClick={() => onDelete(item)}
               sx={{
-                width: 30,
-                height: 30,
+                width: { xs: 27, sm: 30 },
+                height: { xs: 27, sm: 30 },
                 color: "#C45C56",
                 backgroundColor: "#FBECE9",
                 border: "1px solid #F2D9D4",

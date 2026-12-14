@@ -1,3 +1,4 @@
+
 import {
   Box,
   FormControl,
@@ -11,7 +12,12 @@ import {
   Tooltip,
 } from "@mui/material";
 
-import { FiTrash2, FiMail, FiPhone, FiCalendar } from "react-icons/fi";
+import {
+  FiTrash2,
+  FiMail,
+  FiPhone,
+  FiCalendar,
+} from "react-icons/fi";
 
 import { toast } from "sonner";
 
@@ -74,7 +80,9 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
     if (!confirmed) return;
 
     try {
-      const response = await dispatch(deleteAdminUserThunk(user.$id)).unwrap();
+      const response = await dispatch(
+        deleteAdminUserThunk(user.$id),
+      ).unwrap();
 
       toast.success(response.message);
     } catch (error) {
@@ -104,8 +112,8 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
         },
 
         "& td": {
-          py: 2.2,
-          px: 2.5,
+          py: { xs: 1.6, sm: 2.2 },
+          px: { xs: 1.5, sm: 2.5 },
           borderBottom: "1px solid #EEF1F5",
         },
 
@@ -117,13 +125,21 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
     >
       {/* User */}
       <TableCell>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.6 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.6,
+            minWidth: 0,
+          }}
+        >
           <Typography
             sx={{
-              fontSize: 13,
+              fontSize: { xs: 11, sm: 13 },
               fontWeight: 800,
               color: "#17243D",
               letterSpacing: "0.1px",
+              overflowWrap: "anywhere",
             }}
           >
             {user.name}
@@ -148,7 +164,14 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
 
       {/* Contact */}
       <TableCell>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.8,
+            minWidth: 0,
+          }}
+        >
           <FiMail size={13} color="#B78B35" />
 
           <Typography
@@ -172,7 +195,13 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
         >
           <FiPhone size={13} color="#94A0B2" />
 
-          <Typography sx={{ fontSize: 11, color: "#8490A3" }}>
+          <Typography
+            sx={{
+              fontSize: 11,
+              color: "#8490A3",
+              whiteSpace: "nowrap",
+            }}
+          >
             {user.phone || "N/A"}
           </Typography>
         </Box>
@@ -180,7 +209,13 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
 
       {/* Join Date */}
       <TableCell>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.9 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.9,
+          }}
+        >
           <FiCalendar size={14} color="#B78B35" />
 
           <Typography
@@ -238,6 +273,7 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
             py: 0.3,
             borderRadius: "20px",
             bgcolor: isActive ? "#EAF7F0" : "#FFF0F0",
+            whiteSpace: "nowrap",
           }}
         >
           <Switch
@@ -284,8 +320,8 @@ const UsersTableRow = ({ user }: UsersTableRowProps) => {
             onClick={handleDelete}
             size="small"
             sx={{
-              width: 35,
-              height: 35,
+              width: { xs: 32, sm: 35 },
+              height: { xs: 32, sm: 35 },
               color: "#D14343",
               bgcolor: "#FFF1F1",
               border: "1px solid #FFE3E3",

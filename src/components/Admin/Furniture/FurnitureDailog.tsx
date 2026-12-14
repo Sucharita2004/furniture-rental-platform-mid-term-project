@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
@@ -18,6 +19,7 @@ import { FiImage, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 import DynamicInput from "../../auth/common/DynamicInput";
 import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux";
+
 import {
   closeFurnitureDialog,
   createAdminFurnitureThunk,
@@ -37,7 +39,9 @@ const FurnitureDialog = () => {
     (state) => state.adminFurniture,
   );
 
-  const categories = useAppSelector((state) => state.category.allCategories);
+  const categories = useAppSelector(
+    (state) => state.category.allCategories,
+  );
 
   const {
     register,
@@ -82,7 +86,9 @@ const FurnitureDialog = () => {
 
       if (item.image) {
         dispatch(
-          setFurnitureImageUrl(getFurnitureImageUrl(item.image).toString()),
+          setFurnitureImageUrl(
+            getFurnitureImageUrl(item.image).toString(),
+          ),
         );
       } else {
         dispatch(setFurnitureImageUrl(null));
@@ -129,7 +135,9 @@ const FurnitureDialog = () => {
 
         toast.success("Furniture updated successfully!");
       } else {
-        await dispatch(createAdminFurnitureThunk(formData)).unwrap();
+        await dispatch(
+          createAdminFurnitureThunk(formData),
+        ).unwrap();
 
         toast.success("Furniture added successfully!");
       }
@@ -157,10 +165,18 @@ const FurnitureDialog = () => {
       onClose={handleClose}
       fullWidth
       maxWidth="sm"
+      fullScreen={false}
+      scroll="paper"
       PaperProps={{
         sx: {
-          borderRadius: "16px",
+          width: "100%",
+          maxWidth: { xs: "calc(100% - 20px)", sm: 600 },
+          maxHeight: { xs: "calc(100% - 20px)", sm: "90vh" },
+          m: { xs: 1.25, sm: 2 },
+          borderRadius: { xs: "13px", sm: "16px" },
           overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
         },
       }}
     >
@@ -169,21 +185,29 @@ const FurnitureDialog = () => {
           bgcolor: "#17243D",
           color: "#FFFFFF",
           fontWeight: 800,
-          fontSize: 18,
-          py: 2,
+          fontSize: { xs: 16, sm: 18 },
+          py: { xs: 1.7, sm: 2 },
+          px: { xs: 2, sm: 3 },
         }}
       >
         {dialog.isEdit ? "Edit Furniture" : "Add Furniture"}
       </DialogTitle>
 
-      <DialogContent sx={{ pt: "22px !important" }}>
+      <DialogContent
+        sx={{
+          pt: "22px !important",
+          px: { xs: 2, sm: 3 },
+          pb: 2,
+          overflowY: "auto",
+        }}
+      >
         <Box
           component="form"
           id="furniture-form"
           onSubmit={handleSubmit(onSubmit)}
           display="flex"
           flexDirection="column"
-          gap={2}
+          gap={{ xs: 1.8, sm: 2 }}
         >
           <DynamicInput
             label="Furniture Name"
@@ -245,7 +269,14 @@ const FurnitureDialog = () => {
             </TextField>
           </Box>
 
-          <Box display="grid" gridTemplateColumns="1fr 1fr" gap={2}>
+          <Box
+            display="grid"
+            gridTemplateColumns={{
+              xs: "1fr",
+              sm: "1fr 1fr",
+            }}
+            gap={2}
+          >
             <DynamicInput
               label="Rental Price Per Day"
               type="number"
@@ -303,14 +334,18 @@ const FurnitureDialog = () => {
             <Button
               component="label"
               variant="outlined"
+              fullWidth={false}
               startIcon={<FiImage />}
               sx={{
                 borderColor: "#DDBE70",
                 color: "#17243D",
                 textTransform: "none",
+                fontSize: { xs: 11, sm: 13 },
+                px: { xs: 1.5, sm: 2 },
               }}
             >
               Upload Image
+
               <input
                 hidden
                 type="file"
@@ -324,16 +359,22 @@ const FurnitureDialog = () => {
                     shouldValidate: true,
                   });
 
-                  dispatch(setFurnitureImageUrl(URL.createObjectURL(file)));
+                  dispatch(
+                    setFurnitureImageUrl(URL.createObjectURL(file)),
+                  );
 
                   event.target.value = "";
                 }}
               />
             </Button>
 
-            {/* Image Preview */}
             {dialog.imageUrl && (
-              <Box mt={2} position="relative" width={120} height={100}>
+              <Box
+                mt={2}
+                position="relative"
+                width={{ xs: 110, sm: 120 }}
+                height={{ xs: 90, sm: 100 }}
+              >
                 <Box
                   component="img"
                   src={dialog.imageUrl}
@@ -378,7 +419,14 @@ const FurnitureDialog = () => {
             )}
           </Box>
 
-          <Box display="flex" gap={2}>
+          <Box
+            display="grid"
+            gridTemplateColumns={{
+              xs: "1fr",
+              sm: "1fr 1fr",
+            }}
+            gap={2}
+          >
             <TextField
               select
               fullWidth
@@ -410,12 +458,21 @@ const FurnitureDialog = () => {
         </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, pb: 2.5 }}>
+      <DialogActions
+        sx={{
+          px: { xs: 2, sm: 3 },
+          py: { xs: 1.5, sm: 2 },
+          gap: 1,
+          borderTop: "1px solid #EEF0F3",
+          flexWrap: "wrap",
+        }}
+      >
         <Button
           onClick={handleClose}
           sx={{
             color: "#64748B",
             textTransform: "none",
+            fontSize: { xs: 12, sm: 13 },
           }}
         >
           Cancel
@@ -428,7 +485,8 @@ const FurnitureDialog = () => {
           sx={{
             bgcolor: "#17243D",
             color: "#FFFFFF",
-            px: 3,
+            px: { xs: 2, sm: 3 },
+            fontSize: { xs: 11, sm: 13 },
             textTransform: "none",
             "&:hover": {
               bgcolor: "#DDBE70",

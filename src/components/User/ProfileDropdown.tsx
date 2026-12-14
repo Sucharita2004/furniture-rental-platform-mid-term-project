@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -12,9 +13,9 @@ import {
   FiArrowUpRight,
   FiChevronDown,
 } from "react-icons/fi";
+
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
 import { logoutUserThunk } from "../../store/slice/auth.slice";
-
 
 const menuItems = [
   { name: "My Profile", path: "/profile", icon: FiUser },
@@ -26,8 +27,9 @@ const menuItems = [
 
 const ProfileDropdown = () => {
   const dispatch = useAppDispatch();
-
   const { isLoading } = useAppSelector((state) => state.auth);
+
+  const [isOpen, setIsOpen] = useState(false);
 
   const logout = async () => {
     try {
@@ -35,51 +37,63 @@ const ProfileDropdown = () => {
 
       if (response?.success) {
         toast.success("User Logout Successfully");
+        setIsOpen(false);
       } else {
         toast.error(response?.message || "Logout Failed");
       }
     } catch (error) {
       toast.error(
-        typeof error === "string" ? error : "Logout Failed"
+        typeof error === "string" ? error : "Logout Failed",
       );
     }
   };
 
   return (
-    <div className="group relative">
+    <div className="group relative shrink-0">
       {/* Profile Button */}
       <button
         type="button"
         aria-haspopup="true"
-        className="group flex items-center gap-2.5 rounded-full border border-[#DDBE70]/50 bg-[#DDBE70]/10 px-5 py-2.5 text-sm font-semibold text-[#DDBE70] shadow-sm transition-all duration-300 hover:border-[#DDBE70] hover:bg-[#DDBE70] hover:text-[#17243D]"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#DDBE70]/50 bg-[#DDBE70]/10 px-2.5 py-2 text-[11px] font-semibold text-[#DDBE70] shadow-sm transition-all duration-300 hover:border-[#DDBE70] hover:bg-[#DDBE70] hover:text-[#17243D] sm:gap-2.5 sm:px-5 sm:py-2.5 sm:text-sm"
       >
-        <FiUser size={17} />
-        <span>My Account</span>
+        <FiUser size={15} className="shrink-0 sm:h-[17px] sm:w-[17px]" />
+
+        <span className="whitespace-nowrap">My Account</span>
+
         <FiChevronDown
-          size={15}
-          className="transition-transform duration-300 group-hover:rotate-180"
+          size={13}
+          className={`shrink-0 transition-transform duration-300 sm:h-[15px] sm:w-[15px] ${
+            isOpen ? "rotate-180" : "group-hover:rotate-180"
+          }`}
         />
       </button>
 
       {/* Profile Dropdown */}
-      <div className="invisible absolute right-0 top-full z-50 mt-3 w-[270px] translate-y-3 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+      <div
+        className={`invisible absolute right-0 top-full z-[60] mt-3 w-[min(270px,calc(100vw-24px))] translate-y-2 opacity-0 transition-all duration-300 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
+          isOpen
+            ? "visible translate-y-0 opacity-100"
+            : "pointer-events-none"
+        }`}
+      >
         <div className="overflow-hidden rounded-2xl border border-[#DDBE70]/30 bg-[#17243D] shadow-[0_15px_50px_rgba(0,0,0,0.35)]">
-
           {/* Profile Header */}
-          <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#263956] to-[#17243D] px-5 py-5">
+          <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#263956] to-[#17243D] px-4 py-4 sm:px-5 sm:py-5">
             <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full border border-[#DDBE70]/20" />
             <div className="absolute -right-3 -top-5 h-20 w-20 rounded-full border border-[#DDBE70]/20" />
 
             <div className="relative flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#DDBE70]/50 bg-[#DDBE70]/15 text-[#DDBE70] shadow-lg">
-                <FiUser size={23} />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#DDBE70]/50 bg-[#DDBE70]/15 text-[#DDBE70] shadow-lg sm:h-12 sm:w-12">
+                <FiUser size={22} />
               </div>
 
               <div>
                 <p className="text-sm font-bold tracking-wide text-white">
                   My Account
                 </p>
-                <p className="mt-1 text-[11px] tracking-wider text-[#DDBE70]">
+                <p className="mt-1 text-[10px] tracking-wider text-[#DDBE70] sm:text-[11px]">
                   WELCOME TO FURNIRENT
                 </p>
               </div>
@@ -87,7 +101,7 @@ const ProfileDropdown = () => {
           </div>
 
           {/* Menu Items */}
-          <div className="space-y-1 p-3">
+          <div className="space-y-1 p-2.5 sm:p-3">
             {menuItems.map((item) => {
               const Icon = item.icon;
 
@@ -95,6 +109,7 @@ const ProfileDropdown = () => {
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  onClick={() => setIsOpen(false)}
                   className={({ isActive }) =>
                     `group/item flex items-center justify-between rounded-xl px-3 py-3 transition-all duration-200 ${
                       isActive
@@ -153,7 +168,6 @@ const ProfileDropdown = () => {
               <FiArrowUpRight size={15} />
             </button>
           </div>
-
         </div>
       </div>
     </div>

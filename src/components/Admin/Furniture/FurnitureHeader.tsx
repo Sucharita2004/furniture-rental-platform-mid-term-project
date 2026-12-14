@@ -49,8 +49,10 @@ const FurnitureHeader = () => {
   }, [dispatch, categories?.length]);
 
   const fieldStyle = {
+    width: "100%",
+    minWidth: 0,
     "& .MuiOutlinedInput-root": {
-      height: 47,
+      height: { xs: 43, sm: 47 },
       borderRadius: "12px",
       backgroundColor: "#FFFFFF",
       color: "#17243D",
@@ -73,47 +75,50 @@ const FurnitureHeader = () => {
   };
 
   return (
-    <Box sx={{ mb: 3.5 }}>
+    <Box sx={{ mb: { xs: 2, sm: 2.5, md: 3.5 }, width: "100%", minWidth: 0 }}>
+      {/* Hero */}
       <Box
         sx={{
           position: "relative",
           overflow: "hidden",
-          borderRadius: { xs: "20px", md: "26px" },
+          borderRadius: { xs: "16px", sm: "20px", md: "26px" },
           background:
             "linear-gradient(115deg, #142139 0%, #1C2E4A 58%, #30415A 100%)",
-          px: { xs: 2.5, sm: 3.5, md: 5 },
-          py: { xs: 3, md: 4.5 },
-          mb: 2.5,
-          minHeight: 205,
+          px: { xs: 2, sm: 3, md: 5 },
+          py: { xs: 2.5, sm: 3.5, md: 4.5 },
+          mb: { xs: 1.5, sm: 2.5 },
+          minHeight: { xs: "auto", md: 205 },
           display: "flex",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", md: "center" },
           justifyContent: "space-between",
-          gap: 3,
-          flexWrap: "wrap",
+          flexDirection: { xs: "column", sm: "row" },
+          gap: { xs: 2.5, sm: 2 },
           boxShadow: "0 16px 35px rgba(23,36,61,0.14)",
           "&::before": {
             content: '""',
             position: "absolute",
-            width: 280,
-            height: 280,
+            width: { xs: 180, md: 280 },
+            height: { xs: 180, md: 280 },
             border: "1px solid rgba(221,190,112,0.18)",
             borderRadius: "50%",
-            right: { xs: -130, md: 90 },
+            right: { xs: -100, md: 90 },
             top: -150,
+            pointerEvents: "none",
           },
           "&::after": {
             content: '""',
             position: "absolute",
-            width: 190,
-            height: 190,
+            width: { xs: 130, md: 190 },
+            height: { xs: 130, md: 190 },
             border: "1px solid rgba(221,190,112,0.13)",
             borderRadius: "50%",
-            right: { xs: -90, md: 130 },
+            right: { xs: -65, md: 130 },
             bottom: -135,
+            pointerEvents: "none",
           },
         }}
       >
-        <Box sx={{ position: "relative", zIndex: 1, maxWidth: 540 }}>
+        <Box sx={{ position: "relative", zIndex: 1, maxWidth: 540, minWidth: 0 }}>
           <Box
             sx={{
               display: "flex",
@@ -124,17 +129,19 @@ const FurnitureHeader = () => {
           >
             <Box
               sx={{
-                width: 28,
+                width: 25,
                 height: 1,
                 bgcolor: "#DDBE70",
+                flexShrink: 0,
               }}
             />
+
             <Typography
               sx={{
                 color: "#DDBE70",
-                fontSize: 10,
+                fontSize: { xs: 9, sm: 10 },
                 fontWeight: 800,
-                letterSpacing: 2.5,
+                letterSpacing: { xs: 1.5, sm: 2.5 },
               }}
             >
               FURNIRENT / INVENTORY
@@ -144,9 +151,9 @@ const FurnitureHeader = () => {
           <Typography
             sx={{
               color: "#FFFFFF",
-              fontSize: { xs: 27, sm: 34, md: 40 },
+              fontSize: { xs: 25, sm: 34, md: 40 },
               fontWeight: 800,
-              letterSpacing: -1.3,
+              letterSpacing: { xs: -0.8, sm: -1.3 },
               lineHeight: 1.15,
             }}
           >
@@ -160,7 +167,7 @@ const FurnitureHeader = () => {
             sx={{
               mt: 1.2,
               color: "#C1CAD6",
-              fontSize: 12,
+              fontSize: { xs: 11, sm: 12 },
               lineHeight: 1.8,
               maxWidth: 390,
             }}
@@ -174,35 +181,46 @@ const FurnitureHeader = () => {
               display: "flex",
               alignItems: "center",
               gap: 1,
-              mt: 2.5,
+              mt: 2,
+              flexWrap: "wrap",
             }}
           >
             <FiLayers color="#DDBE70" size={15} />
+
             <Typography
               sx={{
                 color: "#FFFFFF",
-                fontSize: 12,
+                fontSize: { xs: 11, sm: 12 },
                 fontWeight: 700,
               }}
             >
               {pagination.totalItems} Furniture Items
             </Typography>
-            <Typography sx={{ color: "#738198", fontSize: 12 }}>
+
+            <Typography sx={{ color: "#738198", fontSize: 11 }}>
               / Total collection
             </Typography>
           </Box>
         </Box>
 
-        <Box sx={{ position: "relative", zIndex: 1 }}>
+        <Box
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            width: { xs: "100%", sm: "auto" },
+          }}
+        >
           <Button
+            fullWidth
             onClick={() => dispatch(openFurnitureDialog())}
             endIcon={<FiArrowUpRight size={17} />}
             startIcon={<FiPlus size={17} />}
             sx={{
               bgcolor: "#DDBE70",
               color: "#17243D",
-              px: 2.5,
+              px: { xs: 2, sm: 2.5 },
               py: 1.35,
+              width: { xs: "100%", sm: "auto" },
               borderRadius: "11px",
               fontSize: 12,
               fontWeight: 800,
@@ -221,12 +239,13 @@ const FurnitureHeader = () => {
         </Box>
       </Box>
 
+      {/* Search and Filters */}
       <Box
         sx={{
           background: "#FFFEFB",
           border: "1px solid #E9E2D6",
-          borderRadius: "18px",
-          p: { xs: 1.7, sm: 2.2 },
+          borderRadius: { xs: "13px", sm: "18px" },
+          p: { xs: 1.5, sm: 2.2 },
           boxShadow: "0 7px 22px rgba(43,48,57,0.035)",
         }}
       >
@@ -271,7 +290,7 @@ const FurnitureHeader = () => {
               sm: "1fr 1fr",
               lg: "1.7fr 1fr 0.85fr",
             },
-            gap: 1.3,
+            gap: { xs: 1.2, sm: 1.3 },
           }}
         >
           <TextField
@@ -304,12 +323,15 @@ const FurnitureHeader = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <FiFilter color="#B18C43" size={16} />
+                  <InputAdornment position="start">
+                    <FiFilter color="#B18C43" size={16} />
+                  </InputAdornment>
                 </InputAdornment>
               ),
             }}
           >
             <MenuItem value="all">All Categories</MenuItem>
+
             {(categories ?? []).map((category) => (
               <MenuItem key={category.$id} value={category.$id}>
                 {category.name}

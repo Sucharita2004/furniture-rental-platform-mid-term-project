@@ -23,17 +23,19 @@ const FurnitureSearch = ({
         flexDirection: { xs: "column", sm: "row" },
         gap: 1.5,
         mb: 2.5,
+        width: "100%",
+        minWidth: 0,
       }}
     >
       <Box
         sx={{
           flex: 1,
           minWidth: 0,
-          height: 48,
+          height: { xs: 44, sm: 48 },
           display: "flex",
           alignItems: "center",
           gap: 1.3,
-          px: 2,
+          px: { xs: 1.5, sm: 2 },
           borderRadius: "12px",
           bgcolor: "#FFFEFA",
           border: "1px solid #E5E0D5",
@@ -52,7 +54,8 @@ const FurnitureSearch = ({
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search furniture by name or category..."
           sx={{
-            fontSize: 12,
+            minWidth: 0,
+            fontSize: { xs: 11, sm: 12 },
             color: "#17243D",
             "& input::placeholder": {
               color: "#9CA2AB",
@@ -68,6 +71,7 @@ const FurnitureSearch = ({
               display: "flex",
               cursor: "pointer",
               color: "#9299A6",
+              flexShrink: 0,
               "&:hover": { color: "#17243D" },
             }}
           >
@@ -77,10 +81,12 @@ const FurnitureSearch = ({
       </Box>
 
       <Button
+        fullWidth
         onClick={onToggleAvailable}
         startIcon={<FiSliders size={16} />}
         sx={{
-          height: 48,
+          width: { xs: "100%", sm: "auto" },
+          height: { xs: 44, sm: 48 },
           px: 2.2,
           borderRadius: "12px",
           textTransform: "none",

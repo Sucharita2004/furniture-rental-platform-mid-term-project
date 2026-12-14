@@ -26,7 +26,10 @@ const navLinks = [
 const UserNavbar = () => {
   const dispatch = useAppDispatch();
 
-  const { isAuthenticate, user } = useAppSelector((state) => state.auth);
+  const { isAuthenticate, user } = useAppSelector(
+    (state) => state.auth,
+  );
+
   const userId = user?.$id ?? "";
 
   const cartCount = useAppSelector(
@@ -38,7 +41,8 @@ const UserNavbar = () => {
   );
 
   const wishlistCount = useAppSelector(
-    (state) => state.wishlist.wishlistByUser[userId]?.length ?? 0,
+    (state) =>
+      state.wishlist.wishlistByUser[userId]?.length ?? 0,
   );
 
   const handleWishlistClick = () => {
@@ -54,20 +58,23 @@ const UserNavbar = () => {
   };
 
   return (
-   <header className="fixed inset-x-0 top-2 z-50 w-full bg-transparent px-3 sm:px-6 lg:px-10">
-  <nav className="relative mx-auto max-w-[1440px] rounded-2xl border border-[#DDBE70]/20 bg-[#17243D]/95 px-4 shadow-[0_18px_40px_-12px_rgba(11,18,32,0.55)] backdrop-blur-xl sm:px-7">
-        <div className="pointer-events-none absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#DDBE70]/60 to-transparent" />
+    <header className="fixed inset-x-0 top-2 z-50 w-full bg-transparent px-2 sm:px-6 lg:px-10">
+      <nav className="relative mx-auto max-w-[1440px] rounded-2xl border border-[#DDBE70]/20 bg-[#17243D]/95 px-2.5 shadow-[0_18px_40px_-12px_rgba(11,18,32,0.55)] backdrop-blur-xl sm:px-7">
 
-        <div className="flex h-[74px] items-center justify-between gap-4">
+        {/* TOP BORDER */}
+        <div className="pointer-events-none absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#DDBE70]/60 to-transparent sm:inset-x-10" />
+
+        <div className="flex h-[68px] items-center justify-between gap-2 sm:h-[74px] sm:gap-4">
+
           {/* LOGO */}
           <NavLink
             to="/"
-            className="group flex shrink-0 items-center gap-2 transition-transform duration-300 hover:scale-[1.02]"
+            className="group flex shrink-0 items-center transition-transform duration-300 hover:scale-[1.02]"
           >
             <img
               src="/furnirent-logo.png"
               alt="FurniRent"
-              className="h-12 w-40 object-contain sm:h-13 sm:w-44"
+              className="h-9 w-[108px] object-contain sm:h-12 sm:w-40 lg:w-44"
             />
           </NavLink>
 
@@ -92,9 +99,12 @@ const UserNavbar = () => {
           </div>
 
           {/* RIGHT ACTION CLUSTER */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3.5">
+
             {/* DESKTOP WISHLIST & CART */}
             <div className="hidden items-center gap-2 sm:flex">
+
+              {/* WISHLIST */}
               {isAuthenticate ? (
                 <NavLink
                   to="/wishlist"
@@ -108,6 +118,7 @@ const UserNavbar = () => {
                   }
                 >
                   <FiHeart size={17} />
+
                   {wishlistCount > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DDBE70] px-1 text-[10px] font-extrabold text-[#17243D]">
                       {wishlistCount}
@@ -125,6 +136,7 @@ const UserNavbar = () => {
                 </button>
               )}
 
+              {/* CART */}
               {isAuthenticate ? (
                 <NavLink
                   to="/cart"
@@ -138,6 +150,7 @@ const UserNavbar = () => {
                   }
                 >
                   <FiShoppingCart size={17} />
+
                   {cartCount > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#DDBE70] px-1 text-[10px] font-extrabold text-[#17243D]">
                       {cartCount}
@@ -163,23 +176,41 @@ const UserNavbar = () => {
               <ProfileDropdown />
             ) : (
               <Button
-                onClick={() => dispatch(handleOpenAuthDialog())}
+                onClick={() =>
+                  dispatch(handleOpenAuthDialog())
+                }
                 startIcon={<FaSignInAlt size={15} />}
                 sx={{
                   borderRadius: "14px",
                   border: "1px solid rgba(221,190,112,0.55)",
                   backgroundColor: "rgba(221,190,112,0.08)",
                   color: "#DDBE70",
-                  padding: "8px 18px",
-                  fontSize: "13.5px",
+                  padding: {
+                    xs: "7px 10px",
+                    sm: "8px 18px",
+                  },
+                  fontSize: {
+                    xs: "12px",
+                    sm: "13.5px",
+                  },
                   fontWeight: 600,
                   textTransform: "none",
+                  minWidth: "auto",
+                  whiteSpace: "nowrap",
                   transition: "all 0.25s ease",
+                  "& .MuiButton-startIcon": {
+                    marginRight: {
+                      xs: "5px",
+                      sm: "8px",
+                    },
+                    marginLeft: 0,
+                  },
                   "&:hover": {
                     backgroundColor: "#DDBE70",
                     borderColor: "#DDBE70",
                     color: "#17243D",
-                    boxShadow: "0 8px 20px -4px rgba(221,190,112,0.4)",
+                    boxShadow:
+                      "0 8px 20px -4px rgba(221,190,112,0.4)",
                   },
                 }}
               >
@@ -188,31 +219,36 @@ const UserNavbar = () => {
             )}
 
             {/* MOBILE MENU */}
-            <div className="lg:hidden">
+            <div className="relative lg:hidden">
+
               <input
                 type="checkbox"
                 id="mobile-nav-toggle"
                 className="peer hidden"
               />
 
+              {/* OPEN MENU */}
               <label
                 htmlFor="mobile-nav-toggle"
                 aria-label="Toggle Menu"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#DDBE70] transition hover:bg-[#DDBE70] hover:text-[#17243D] peer-checked:hidden"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#DDBE70] transition hover:bg-[#DDBE70] hover:text-[#17243D] peer-checked:hidden sm:h-10 sm:w-10"
               >
                 <FiMenu size={20} />
               </label>
 
+              {/* CLOSE MENU */}
               <label
                 htmlFor="mobile-nav-toggle"
                 aria-label="Close Menu"
-                className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#DDBE70] bg-[#DDBE70] text-[#17243D] transition peer-checked:flex"
+                className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#DDBE70] bg-[#DDBE70] text-[#17243D] transition peer-checked:flex sm:h-10 sm:w-10"
               >
                 <FiX size={20} />
               </label>
 
               {/* MOBILE DROPDOWN */}
-              <div className="pointer-events-none absolute left-0 right-0 top-[calc(100%+10px)] origin-top scale-y-95 rounded-2xl border border-[#DDBE70]/25 bg-[#17243D] p-4 opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-200 peer-checked:pointer-events-auto peer-checked:scale-y-100 peer-checked:opacity-100">
+              <div className="pointer-events-none absolute right-0 top-[calc(100%+18px)] z-50 w-[min(290px,calc(100vw-16px))] origin-top-right scale-95 rounded-2xl border border-[#DDBE70]/25 bg-[#17243D] p-3 opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-200 peer-checked:pointer-events-auto peer-checked:scale-100 peer-checked:opacity-100 sm:w-[320px] sm:p-4">
+
+                {/* NAVIGATION LINKS */}
                 <div className="flex flex-col gap-1.5">
                   {navLinks.map((link) => (
                     <NavLink
@@ -235,40 +271,59 @@ const UserNavbar = () => {
 
                 {/* MOBILE QUICK LINKS */}
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/10 pt-3 sm:hidden">
+
+                  {/* MOBILE WISHLIST */}
                   {isAuthenticate ? (
                     <NavLink
                       to="/wishlist"
-                      className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-white/90 hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
+                      className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-1.5 py-2.5 text-[11px] font-semibold text-white/90 transition hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
                     >
-                      <FiHeart size={14} className="text-[#DDBE70]" />
-                      <span>Wishlist ({wishlistCount})</span>
+                      <FiHeart
+                        size={14}
+                        className="shrink-0 text-[#DDBE70]"
+                      />
+                      <span className="truncate">
+                        Wishlist ({wishlistCount})
+                      </span>
                     </NavLink>
                   ) : (
                     <button
                       type="button"
                       onClick={handleWishlistClick}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-white/90 hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
+                      className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-1.5 py-2.5 text-[11px] font-semibold text-white/90 transition hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
                     >
-                      <FiHeart size={14} className="text-[#DDBE70]" />
+                      <FiHeart
+                        size={14}
+                        className="shrink-0 text-[#DDBE70]"
+                      />
                       <span>Wishlist</span>
                     </button>
                   )}
 
+                  {/* MOBILE CART */}
                   {isAuthenticate ? (
                     <NavLink
                       to="/cart"
-                      className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-white/90 hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
+                      className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-1.5 py-2.5 text-[11px] font-semibold text-white/90 transition hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
                     >
-                      <FiShoppingCart size={14} className="text-[#DDBE70]" />
-                      <span>Cart ({cartCount})</span>
+                      <FiShoppingCart
+                        size={14}
+                        className="shrink-0 text-[#DDBE70]"
+                      />
+                      <span className="truncate">
+                        Cart ({cartCount})
+                      </span>
                     </NavLink>
                   ) : (
                     <button
                       type="button"
                       onClick={handleCartClick}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-xs font-semibold text-white/90 hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
+                      className="flex min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-1.5 py-2.5 text-[11px] font-semibold text-white/90 transition hover:border-[#DDBE70]/50 hover:text-[#DDBE70]"
                     >
-                      <FiShoppingCart size={14} className="text-[#DDBE70]" />
+                      <FiShoppingCart
+                        size={14}
+                        className="shrink-0 text-[#DDBE70]"
+                      />
                       <span>Cart</span>
                     </button>
                   )}

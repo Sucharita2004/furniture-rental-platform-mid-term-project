@@ -1,3 +1,4 @@
+
 import { Box, Button, InputAdornment, TextField, Typography } from "@mui/material";
 import { FiPlus, FiSearch, FiTag } from "react-icons/fi";
 
@@ -17,21 +18,24 @@ const CategoriesHeader = ({
       sx={{
         display: "flex",
         justifyContent: "space-between",
-        alignItems: { xs: "flex-start", md: "center" },
+        alignItems: { xs: "stretch", md: "center" },
         flexDirection: { xs: "column", md: "row" },
-        gap: 3,
-        mb: 4,
+        gap: { xs: 2.5, md: 3 },
+        mb: { xs: 3, md: 4 },
+        width: "100%",
+        minWidth: 0,
       }}
     >
-      <Box>
+      <Box sx={{ minWidth: 0 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
           <FiTag size={17} color="#B28A36" />
+
           <Typography
             sx={{
               color: "#B28A36",
               fontSize: 12,
               fontWeight: 700,
-              letterSpacing: 2,
+              letterSpacing: { xs: 1.3, sm: 2 },
               textTransform: "uppercase",
             }}
           >
@@ -41,16 +45,24 @@ const CategoriesHeader = ({
 
         <Typography
           sx={{
-            fontSize: { xs: 25, md: 32 },
+            fontSize: { xs: 23, sm: 28, md: 32 },
             fontWeight: 800,
             color: "#17243D",
             letterSpacing: -0.8,
+            lineHeight: 1.2,
           }}
         >
           Furniture Categories
         </Typography>
 
-        <Typography sx={{ color: "#858B98", fontSize: 14, mt: 0.8 }}>
+        <Typography
+          sx={{
+            color: "#858B98",
+            fontSize: { xs: 12, sm: 14 },
+            mt: 0.8,
+            lineHeight: 1.6,
+          }}
+        >
           Organize and manage the furniture collections in your store.
         </Typography>
       </Box>
@@ -61,10 +73,13 @@ const CategoriesHeader = ({
           gap: 1.5,
           width: { xs: "100%", md: "auto" },
           flexDirection: { xs: "column", sm: "row" },
+          alignItems: "stretch",
+          flexShrink: 0,
         }}
       >
         <TextField
           size="small"
+          fullWidth
           placeholder="Search categories..."
           value={searchTerm}
           onChange={(event) => onSearch(event.target.value)}
@@ -89,11 +104,14 @@ const CategoriesHeader = ({
 
         <Button
           onClick={onAdd}
+          fullWidth
           startIcon={<FiPlus size={18} />}
           variant="contained"
           sx={{
+            width: { xs: "100%", sm: "auto" },
             px: 2.5,
             py: 1.1,
+            minHeight: 40,
             borderRadius: 2,
             backgroundColor: "#17243D",
             color: "#FFFFFF",
