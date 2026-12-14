@@ -204,15 +204,14 @@ const Login = () => {
           backgroundImage:
             "radial-gradient(circle at 100% 0%, rgba(221,190,112,0.12), transparent 38%)",
 
-          // INPUT FIELD BACKGROUND AND BORDER
-
+          // INPUT FIELD STYLE
           "& .MuiOutlinedInput-root": {
-            bgcolor: "#FFFFFF",
-            color: "#000000",
+            bgcolor: "#243550",
+            color: "#FFFFFF",
             borderRadius: "12px",
 
             "& fieldset": {
-              borderColor: "#CCCCCC",
+              borderColor: "#526078",
               borderRadius: "12px",
             },
 
@@ -225,17 +224,21 @@ const Login = () => {
             },
           },
 
-          // INPUT TEXT COLOR
-
+          // INPUT TYPING TEXT COLOR
           "& .MuiInputBase-input": {
-            color: "#000000 !important",
-            caretColor: "#17243D",
+            color: "#FFFFFF !important",
+            WebkitTextFillColor: "#FFFFFF",
+            caretColor: "#FFFFFF",
+          },
+
+          "& .MuiInputBase-input:focus": {
+            color: "#FFFFFF !important",
+            WebkitTextFillColor: "#FFFFFF",
           },
 
           // INPUT LABEL COLOR
-
           "& .MuiInputLabel-root": {
-            color: "#555555",
+            color: "#AAB5C5",
           },
 
           "& .MuiInputLabel-root.Mui-focused": {
@@ -243,18 +246,17 @@ const Login = () => {
           },
 
           // PLACEHOLDER COLOR
-
           "& .MuiInputBase-input::placeholder": {
-            color: "#777777",
+            color: "#AAB5C5",
+            WebkitTextFillColor: "#AAB5C5",
             opacity: 1,
           },
 
           // CHROME AUTOFILL FIX
-
           "& .MuiInputBase-input:-webkit-autofill": {
-            WebkitBoxShadow: "0 0 0 100px #FFFFFF inset",
-            WebkitTextFillColor: "#000000",
-            caretColor: "#17243D",
+            WebkitBoxShadow: "0 0 0 100px #243550 inset",
+            WebkitTextFillColor: "#FFFFFF",
+            caretColor: "#FFFFFF",
             borderRadius: "12px",
           },
 
