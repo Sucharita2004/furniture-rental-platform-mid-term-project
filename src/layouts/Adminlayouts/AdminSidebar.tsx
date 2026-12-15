@@ -26,6 +26,7 @@ import {
   FiLogOut,
   FiCreditCard,
   FiSettings,
+  FiMail,
 } from "react-icons/fi";
 
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -82,6 +83,11 @@ const menuItems = [
     icon: <FiStar />,
   },
   {
+    title: "Contact Messages",
+    path: "/admin/contact",
+    icon: <FiMail />,
+  },
+  {
     title: "Settings",
     path: "/admin/settings",
     icon: <FiSettings />,
@@ -132,6 +138,215 @@ const AdminSidebar = ({
     }
   };
 
+  // Sidebar Content
+  const renderSidebarContent = (isMobile = false) => (
+    <Box
+      sx={{
+        width: "100%",
+        height: "100%",
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: "#17243D",
+        color: "#FFFFFF",
+        overflow: "hidden",
+      }}
+    >
+      {/* LOGO */}
+      <Box
+        sx={{
+          height: 88,
+          minHeight: 88,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: 2.5,
+          borderBottom: "1px solid rgba(255,255,255,0.1)",
+          flexShrink: 0,
+        }}
+      >
+        <Box
+          component="img"
+          src="/furnirent-logo.png"
+          alt="FurniRent Logo"
+          sx={{
+            width: "100%",
+            maxWidth: 210,
+            height: 64,
+            objectFit: "contain",
+          }}
+        />
+      </Box>
+
+      {/* NAVIGATION */}
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          px: 2,
+          py: 1.5,
+          scrollbarWidth: "none",
+
+          "&::-webkit-scrollbar": {
+            display: "none",
+            width: 0,
+          },
+        }}
+      >
+        <List
+          disablePadding
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.3,
+          }}
+        >
+          {menuItems.map((item) => (
+            <ListItemButton
+              key={item.path}
+              component={NavLink}
+              to={item.path}
+              end={item.path === "/admin"}
+              onClick={isMobile ? onClose : undefined}
+              sx={{
+                mb: 0,
+                minHeight: 40,
+                borderRadius: "10px",
+                px: 1.5,
+                color: "#C5CCDA",
+                transition: "all 0.25s ease",
+
+                "& .MuiListItemIcon-root": {
+                  color: "inherit",
+                  minWidth: 38,
+                  fontSize: 17,
+                },
+
+                "& .MuiListItemText-primary": {
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  fontFamily: "'Manrope', sans-serif",
+                },
+
+                "&.active": {
+                  bgcolor: "#DDBE70",
+                  color: "#17243D",
+                  boxShadow:
+                    "0 4px 12px rgba(221,190,112,0.16)",
+                },
+
+                "&:hover": {
+                  bgcolor: "rgba(255,255,255,0.09)",
+                  color: "#FFFFFF",
+                  transform: "translateX(3px)",
+                },
+
+                "&.active:hover": {
+                  bgcolor: "#E8CE88",
+                  color: "#17243D",
+                },
+              }}
+            >
+              <ListItemIcon>{item.icon}</ListItemIcon>
+
+              <ListItemText primary={item.title} />
+            </ListItemButton>
+          ))}
+        </List>
+      </Box>
+
+      {/* BOTTOM ACTIONS */}
+      <Box
+        sx={{
+          mt: "auto",
+          p: 1.75,
+          pt: 1,
+          flexShrink: 0,
+        }}
+      >
+        <Divider
+          sx={{
+            mb: 1.25,
+            borderColor: "rgba(255,255,255,0.12)",
+          }}
+        />
+
+        {/* BACK TO WEBSITE */}
+        <ListItemButton
+          component={Link}
+          to="/"
+          onClick={isMobile ? onClose : undefined}
+          sx={{
+            minHeight: 40,
+            borderRadius: "10px",
+            px: 1.5,
+            color: "#C5CCDA",
+
+            "& .MuiListItemIcon-root": {
+              color: "inherit",
+              minWidth: 38,
+            },
+
+            "& .MuiListItemText-primary": {
+              fontSize: 12.5,
+              fontWeight: 600,
+              fontFamily: "'Manrope', sans-serif",
+            },
+
+            "&:hover": {
+              bgcolor: "rgba(255,255,255,0.1)",
+              color: "#FFFFFF",
+            },
+          }}
+        >
+          <ListItemIcon>
+            <FiArrowLeft />
+          </ListItemIcon>
+
+          <ListItemText primary="Back to Website" />
+        </ListItemButton>
+
+        {/* LOGOUT */}
+        <ListItemButton
+          onClick={handleLogoutOpen}
+          sx={{
+            mt: 0.5,
+            borderRadius: "50px",
+            color: "#F1B8B8",
+            bgcolor: "rgba(255,255,255,0.08)",
+            minHeight: 42,
+            px: 2,
+            transition: "all 0.3s ease",
+
+            "& .MuiListItemIcon-root": {
+              color: "inherit",
+              minWidth: 38,
+            },
+
+            "& .MuiListItemText-primary": {
+              fontSize: 12.5,
+              fontWeight: 700,
+              fontFamily: "'Manrope', sans-serif",
+            },
+
+            "&:hover": {
+              bgcolor: "rgba(255,255,255,0.14)",
+              color: "#FF8585",
+            },
+          }}
+        >
+          <ListItemIcon>
+            <FiLogOut />
+          </ListItemIcon>
+
+          <ListItemText primary="Logout" />
+        </ListItemButton>
+      </Box>
+    </Box>
+  );
+
   return (
     <>
       {/* DESKTOP SIDEBAR */}
@@ -157,209 +372,7 @@ const AdminSidebar = ({
           },
         }}
       >
-        <Box
-          sx={{
-            width: "100%",
-            height: "100%",
-            minHeight: 0,
-            display: "flex",
-            flexDirection: "column",
-            bgcolor: "#17243D",
-            color: "#FFFFFF",
-            overflow: "hidden",
-          }}
-        >
-          {/* LOGO */}
-          <Box
-            sx={{
-              height: 88,
-              minHeight: 88,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              px: 2.5,
-              borderBottom: "1px solid rgba(255,255,255,0.1)",
-              flexShrink: 0,
-            }}
-          >
-            <Box
-              component="img"
-              src="/furnirent-logo.png"
-              alt="FurniRent Logo"
-              sx={{
-                width: "100%",
-                maxWidth: 210,
-                height: 64,
-                objectFit: "contain",
-              }}
-            />
-          </Box>
-
-          {/* NAVIGATION */}
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              overflowY: "hidden",
-              overflowX: "hidden",
-              px: 2,
-              py: 1.5,
-              scrollbarWidth: "none",
-
-              "&::-webkit-scrollbar": {
-                display: "none",
-                width: 0,
-              },
-            }}
-          >
-            <List
-              disablePadding
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 0.3,
-              }}
-            >
-              {menuItems.map((item) => (
-                <ListItemButton
-                  key={item.path}
-                  component={NavLink}
-                  to={item.path}
-                  end={item.path === "/admin"}
-                  sx={{
-                    mb: 0,
-                    minHeight: 40,
-                    borderRadius: "10px",
-                    px: 1.5,
-                    color: "#C5CCDA",
-                    transition: "all 0.25s ease",
-
-                    "& .MuiListItemIcon-root": {
-                      color: "inherit",
-                      minWidth: 38,
-                      fontSize: 17,
-                    },
-
-                    "& .MuiListItemText-primary": {
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      fontFamily: "'Manrope', sans-serif",
-                    },
-
-                    "&.active": {
-                      bgcolor: "#DDBE70",
-                      color: "#17243D",
-                      boxShadow:
-                        "0 4px 12px rgba(221,190,112,0.16)",
-                    },
-
-                    "&:hover": {
-                      bgcolor: "rgba(255,255,255,0.09)",
-                      color: "#FFFFFF",
-                      transform: "translateX(3px)",
-                    },
-
-                    "&.active:hover": {
-                      bgcolor: "#E8CE88",
-                      color: "#17243D",
-                    },
-                  }}
-                >
-                  <ListItemIcon>{item.icon}</ListItemIcon>
-
-                  <ListItemText primary={item.title} />
-                </ListItemButton>
-              ))}
-            </List>
-          </Box>
-
-          {/* BOTTOM ACTIONS */}
-          <Box
-            sx={{
-              mt: "auto",
-              p: 1.75,
-              pt: 1,
-              flexShrink: 0,
-            }}
-          >
-            <Divider
-              sx={{
-                mb: 1.25,
-                borderColor: "rgba(255,255,255,0.12)",
-              }}
-            />
-
-            {/* BACK TO WEBSITE */}
-            <ListItemButton
-              component={Link}
-              to="/"
-              sx={{
-                minHeight: 40,
-                borderRadius: "10px",
-                px: 1.5,
-                color: "#C5CCDA",
-
-                "& .MuiListItemIcon-root": {
-                  color: "inherit",
-                  minWidth: 38,
-                },
-
-                "& .MuiListItemText-primary": {
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  fontFamily: "'Manrope', sans-serif",
-                },
-
-                "&:hover": {
-                  bgcolor: "rgba(255,255,255,0.1)",
-                  color: "#FFFFFF",
-                },
-              }}
-            >
-              <ListItemIcon>
-                <FiArrowLeft />
-              </ListItemIcon>
-
-              <ListItemText primary="Back to Website" />
-            </ListItemButton>
-
-            {/* LOGOUT */}
-            <ListItemButton
-              onClick={handleLogoutOpen}
-              sx={{
-                mt: 0.5,
-                borderRadius: "50px",
-                color: "#F1B8B8",
-                bgcolor: "rgba(255,255,255,0.08)",
-                minHeight: 42,
-                px: 2,
-                transition: "all 0.3s ease",
-
-                "& .MuiListItemIcon-root": {
-                  color: "inherit",
-                  minWidth: 38,
-                },
-
-                "& .MuiListItemText-primary": {
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  fontFamily: "'Manrope', sans-serif",
-                },
-
-                "&:hover": {
-                  bgcolor: "rgba(255,255,255,0.14)",
-                  color: "#FF8585",
-                },
-              }}
-            >
-              <ListItemIcon>
-                <FiLogOut />
-              </ListItemIcon>
-
-              <ListItemText primary="Logout" />
-            </ListItemButton>
-          </Box>
-        </Box>
+        {renderSidebarContent()}
       </Drawer>
 
       {/* MOBILE SIDEBAR */}
@@ -388,211 +401,7 @@ const AdminSidebar = ({
           },
         }}
       >
-        <Box
-          sx={{
-            width: "100%",
-            height: "100%",
-            minHeight: 0,
-            display: "flex",
-            flexDirection: "column",
-            bgcolor: "#17243D",
-            color: "#FFFFFF",
-            overflow: "hidden",
-          }}
-        >
-          {/* LOGO */}
-          <Box
-            sx={{
-              height: 88,
-              minHeight: 88,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              px: 2.5,
-              borderBottom: "1px solid rgba(255,255,255,0.1)",
-              flexShrink: 0,
-            }}
-          >
-            <Box
-              component="img"
-              src="/furnirent-logo.png"
-              alt="FurniRent Logo"
-              sx={{
-                width: "100%",
-                maxWidth: 210,
-                height: 64,
-                objectFit: "contain",
-              }}
-            />
-          </Box>
-
-          {/* NAVIGATION */}
-          <Box
-            sx={{
-              flex: 1,
-              minHeight: 0,
-              overflowY: "hidden",
-              overflowX: "hidden",
-              px: 2,
-              py: 1.5,
-              scrollbarWidth: "none",
-
-              "&::-webkit-scrollbar": {
-                display: "none",
-                width: 0,
-              },
-            }}
-          >
-            <List
-              disablePadding
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 0.3,
-              }}
-            >
-              {menuItems.map((item) => (
-                <ListItemButton
-                  key={item.path}
-                  component={NavLink}
-                  to={item.path}
-                  end={item.path === "/admin"}
-                  onClick={onClose}
-                  sx={{
-                    mb: 0,
-                    minHeight: 40,
-                    borderRadius: "10px",
-                    px: 1.5,
-                    color: "#C5CCDA",
-                    transition: "all 0.25s ease",
-
-                    "& .MuiListItemIcon-root": {
-                      color: "inherit",
-                      minWidth: 38,
-                      fontSize: 17,
-                    },
-
-                    "& .MuiListItemText-primary": {
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      fontFamily: "'Manrope', sans-serif",
-                    },
-
-                    "&.active": {
-                      bgcolor: "#DDBE70",
-                      color: "#17243D",
-                      boxShadow:
-                        "0 4px 12px rgba(221,190,112,0.16)",
-                    },
-
-                    "&:hover": {
-                      bgcolor: "rgba(255,255,255,0.09)",
-                      color: "#FFFFFF",
-                      transform: "translateX(3px)",
-                    },
-
-                    "&.active:hover": {
-                      bgcolor: "#E8CE88",
-                      color: "#17243D",
-                    },
-                  }}
-                >
-                  <ListItemIcon>{item.icon}</ListItemIcon>
-
-                  <ListItemText primary={item.title} />
-                </ListItemButton>
-              ))}
-            </List>
-          </Box>
-
-          {/* BOTTOM ACTIONS */}
-          <Box
-            sx={{
-              mt: "auto",
-              p: 1.75,
-              pt: 1,
-              flexShrink: 0,
-            }}
-          >
-            <Divider
-              sx={{
-                mb: 1.25,
-                borderColor: "rgba(255,255,255,0.12)",
-              }}
-            />
-
-            {/* BACK TO WEBSITE */}
-            <ListItemButton
-              component={Link}
-              to="/"
-              onClick={onClose}
-              sx={{
-                minHeight: 40,
-                borderRadius: "10px",
-                px: 1.5,
-                color: "#C5CCDA",
-
-                "& .MuiListItemIcon-root": {
-                  color: "inherit",
-                  minWidth: 38,
-                },
-
-                "& .MuiListItemText-primary": {
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  fontFamily: "'Manrope', sans-serif",
-                },
-
-                "&:hover": {
-                  bgcolor: "rgba(255,255,255,0.1)",
-                  color: "#FFFFFF",
-                },
-              }}
-            >
-              <ListItemIcon>
-                <FiArrowLeft />
-              </ListItemIcon>
-
-              <ListItemText primary="Back to Website" />
-            </ListItemButton>
-
-            {/* LOGOUT */}
-            <ListItemButton
-              onClick={handleLogoutOpen}
-              sx={{
-                mt: 0.5,
-                borderRadius: "50px",
-                color: "#F1B8B8",
-                bgcolor: "rgba(255,255,255,0.08)",
-                minHeight: 42,
-                px: 2,
-                transition: "all 0.3s ease",
-
-                "& .MuiListItemIcon-root": {
-                  color: "inherit",
-                  minWidth: 38,
-                },
-
-                "& .MuiListItemText-primary": {
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  fontFamily: "'Manrope', sans-serif",
-                },
-
-                "&:hover": {
-                  bgcolor: "rgba(255,255,255,0.14)",
-                  color: "#FF8585",
-                },
-              }}
-            >
-              <ListItemIcon>
-                <FiLogOut />
-              </ListItemIcon>
-
-              <ListItemText primary="Logout" />
-            </ListItemButton>
-          </Box>
-        </Box>
+        {renderSidebarContent(true)}
       </Drawer>
 
       {/* LOGOUT CONFIRMATION DIALOG */}

@@ -10,17 +10,19 @@ const ContactVisit = () => {
     <section className="bg-[#17243D] py-20 sm:py-24 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          {/* IMAGE */}
+          {/* VIDEO */}
           <div className="relative">
             <div className="overflow-hidden rounded-[2rem]">
-              <img
-                src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=85"
-                alt="FurniRent studio"
+              <video
+                src="/vedio/vedio4.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
                 className="w-full h-[400px] sm:h-[500px] object-cover"
               />
             </div>
 
-            {/* Bottom-Right Gold Accent Badge with Icon */}
             <div className="absolute -bottom-4 -right-3 sm:-bottom-5 sm:-right-5 w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#DDBE70] text-[#17243D] shadow-xl flex items-center justify-center border-4 border-[#17243D]">
               <Armchair size={34} strokeWidth={2.2} />
             </div>

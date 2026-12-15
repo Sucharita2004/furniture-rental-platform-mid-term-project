@@ -1,7 +1,4 @@
-import {
-  createBrowserRouter,
-  Outlet,
-} from "react-router-dom";
+import { createBrowserRouter, Outlet } from "react-router-dom";
 
 // Layouts
 import UserWrapper from "../layouts/Userlayouts/UserWrapper";
@@ -48,6 +45,7 @@ import VendorFurniture from "../pages/vendor/VendorFurniture";
 import AuthenticationProtect from "../components/auth/AuthenticationProtect";
 import AdminProtect from "../components/auth/AdminProtect";
 import VendorProtect from "../components/auth/VendorProtect";
+import AdminContact from "../pages/admin/AdminContact";
 
 // Common Root Layout
 const RootLayout = () => {
@@ -168,6 +166,10 @@ const Routes = createBrowserRouter([
                   {
                     path: "reviews",
                     element: <AdminReviews />,
+                  },
+                  {
+                    path: "contact",
+                    element: <AdminContact />,
                   },
                   {
                     path: "settings",

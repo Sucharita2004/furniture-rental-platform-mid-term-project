@@ -48,7 +48,7 @@ const AuthenticationProtect = () => {
     return handleAutoLogout(dispatch);
   }, [dispatch, isAuthenticate]);
 
-  return isAuthenticate ? <Outlet /> : <Navigate to="/login" replace />;
+  return isAuthenticate ? <Outlet /> : <Navigate to="/" replace />;
 };
 
 export default AuthenticationProtect;

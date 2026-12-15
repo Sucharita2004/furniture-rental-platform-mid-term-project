@@ -24,6 +24,7 @@ import cartReducer from "./slice/cart.slice";
 import wishlistReducer from "./slice/wishlist.slice";
 import orderReducer from "./slice/user/order.slice";
 import checkoutReducer from "./slice/user/checkout.slice";
+import contactReducer from "./slice/user/contact.slice";
 
 const rootReducer = combineReducers({
   global: globalReducer,
@@ -37,6 +38,7 @@ const rootReducer = combineReducers({
   wishlist: wishlistReducer,
   order: orderReducer,
   checkout: checkoutReducer,
+  contact: contactReducer,
 });
 
 const persistConfig = {
@@ -61,6 +63,5 @@ const store = configureStore({
 });
 
 export const persistor = persistStore(store);
-
 
 export default store;
